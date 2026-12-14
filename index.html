@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de la Materia – Robótica</title>
+<style>
+:root{--primary:#1e3a8a;--bg-sidebar:#f8fafc;--bg-main:#f1f5f9;--text-dark:#1e293b;--text-muted:#64748b;--border:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{display:flex;min-height:100vh;color:var(--text-dark);background:var(--bg-main)}
+.sidebar{width:300px;background:var(--bg-sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-header{padding:24px 20px;background:var(--primary);color:#fff}
+.sidebar-header h1{font-size:1.25rem;margin-bottom:4px}
+.sidebar-header p{font-size:.85rem;opacity:.85}
+.menu-container{padding:15px 0;overflow-y:auto;flex-grow:1}
+.unit-btn{width:100%;text-align:left;padding:12px 20px;background:none;border:none;font-size:.95rem;font-weight:600;color:var(--text-dark);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:background .2s}
+.unit-btn:hover{background:#e2e8f0}
+.unit-btn .arrow{transition:transform .3s;font-size:.8rem}
+.unit-btn.active .arrow{transform:rotate(180deg)}
+.subtopics-list{list-style:none;max-height:0;overflow:hidden;transition:max-height .35s ease-out;background:#f1f5f9}
+@media(hover:hover){.unidad:hover .subtopics-list,.unidad:focus-within .subtopics-list{max-height:1600px;transition:max-height .5s ease-in}.unidad:hover .arrow{transform:rotate(180deg)}.unidad:hover .unit-btn{background:#e2e8f0}}
+.subtopics-list li button{width:100%;text-align:left;padding:10px 20px 10px 35px;background:none;border:none;font-size:.9rem;color:var(--text-muted);cursor:pointer;border-left:3px solid transparent;transition:all .2s}
+.subtopics-list li button:hover{color:var(--primary);background:#e2e8f0}
+.subtopics-list li button.selected{color:var(--primary);font-weight:600;border-left-color:var(--primary);background:#dbeafe}
+.main-content{flex-grow:1;padding:40px 60px;max-width:900px}
+.breadcrumb{font-size:.85rem;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+.content-title{font-size:2rem;color:var(--primary);margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+.content-body{line-height:1.7;font-size:1.05rem}
+.content-body p{margin-bottom:16px}
+.content-body h3{margin:24px 0 12px}
+.content-body ul{margin:8px 0 16px 22px}
+.card-info{background:#f8fafc;border-left:4px solid var(--primary);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0}
+.formula{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:12px 0;font-family:Consolas,monospace;overflow-x:auto}
+.tabla-wrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary);color:#fff}
+.seccion-subtitulo{font-size:1.25rem;font-weight:700;color:#000}
+.tarjeta-historia{display:flex;align-items:flex-start;gap:22px;margin-bottom:24px}
+.tarjeta-historia img{width:100px;height:100px;object-fit:cover;border-radius:22px;flex-shrink:0}
+.tarjeta-historia-texto h4{font-size:1.05rem;font-weight:700;margin:4px 0 8px}
+.tarjeta-historia-texto p{margin:0;line-height:1.6;color:#334155}
+.galeria{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;margin:16px 0}
+.galeria img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.img-grande{grid-row:1/3}
+.figura{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0;text-align:center}
+.figura svg{width:100%;max-width:420px;height:auto}
+.figura figcaption{font-size:.9rem;color:var(--text-muted);margin-top:8px}
+.recursos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:16px 0}
+.recurso{display:block;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text-dark);text-decoration:none;font-size:.95rem;line-height:1.4;transition:border-color .2s}
+.recurso:hover,.recurso:focus-visible{border-color:var(--primary)}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;color:#fff;background:var(--primary);border-radius:4px;padding:1px 8px;margin-right:8px}
+.tag.video{background:#dc2626}
+.video-box{position:relative;padding-top:56.25%;margin:16px 0;border-radius:12px;overflow:hidden}
+.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:768px){body{flex-direction:column}.sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border)}.main-content{padding:25px}.content-title{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-header"><h1>ROBOTICA</h1><p>Portafolio de Evidencias / Temario</p></div>
+  <nav class="menu-container" id="menuContainer"></nav>
+</aside>
+<main class="main-content">
+  <div class="breadcrumb" id="breadcrumb">Inicio</div>
+  <h2 class="content-title" id="contentTitle">Bienvenido al Portal de la Materia</h2>
+  <div class="content-body" id="contentBody">
+
+      <p>INSTITUTO TECNOLÓGICO DE TOLUCA</p>
+      <p>INGENIERÍA MECATRÓNICA </p>
+      <p>ALUMNO: ALCANTARA SALAZAR ORLANDO ULISES</p>
+      <p>PROFESOR: ING. MARTINEZ GUTIERREZ FABIAN  </p>
+      <p>Seleccione una unidad en el menú lateral para desplegar los subtemas disponibles y visualizar el contenido desarrollado.</p>
+      <div class="card-info"><strong>Instrucciones de navegación:</strong> Haga clic sobre cualquier unidad para desplegar sus temas y seleccione el apartado que desea revisar.</div>
+  </div>
+</main>
+<script>
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const wiki=t=>"https://es.wikipedia.org/wiki/"+t;
+const links=arr=>`<div class="recursos">${arr.map(([tipo,t,u])=>`<a class="recurso" href="${u}" target="_blank" rel="noopener"><span class="tag ${tipo==="Video"?"video":""}">${tipo}</span>${t}</a>`).join("")}</div>`;
+const fig=(svg,cap)=>`<figure class="figura">${svg}<figcaption>${cap}</figcaption></figure>`;
+// Para incrustar un video de YouTube: ${video("ID_DEL_VIDEO")} (el ID es lo que va después de v= en el enlace)
+const video=id=>`<div class="video-box"><iframe src="https://www.youtube.com/embed/${id}" allowfullscreen title="Video"></iframe></div>`;
+// Video guardado en tu carpeta (funciona sin internet): ${videoLocal("videos/mi-video.mp4")}
+const videoLocal=(src,cap="")=>`<figure class="figura"><video controls playsinline preload="metadata" style="max-width:100%;max-height:70vh;border-radius:12px;background:#000"><source src="${src}" type="video/mp4">Tu navegador no puede reproducir este video.</video>${cap?`<figcaption>${cap}</figcaption>`:""}</figure>`;
+const T=(x,y,t,sz=12)=>`<text x="${x}" y="${y}" font-size="${sz}" fill="#1e293b" text-anchor="middle">${t}</text>`;
+
+const temario = [
+{unidad:"Unidad 1: Morfología del Robot",subtemas:[
+{titulo:"1.1 Historia de los robots",contenido:`
+<p>La robótica es la rama de la ingeniería que se encarga del diseño, construcción, programación y funcionamiento de robots capaces de realizar tareas de manera automática o semiautomática. Su desarrollo es resultado de siglos de avances en mecánica, electrónica, informática y control automático.</p>
+<h3>Antecedentes de la robótica</h3>
+<p>Desde la antigüedad, el ser humano ha buscado crear mecanismos capaces de imitar movimientos humanos o animales.</p>
+<div class="card-info"><strong>Antigua Grecia:</strong> Mecanismos automáticos impulsados por agua, aire y vapor. Uno de sus principales representantes fue Herón de Alejandría.</div>
+<div class="card-info"><strong>Edad Media:</strong> Relojes mecánicos, autómatas y figuras móviles que simulaban movimientos humanos.</div>
+<div class="card-info"><strong>Renacimiento:</strong> Leonardo da Vinci diseñó un caballero mecánico capaz de realizar ciertos movimientos.</div>
+<h3 class="seccion-subtitulo">Evolución histórica de los robots</h3>
+<div class="tarjeta-historia"><img src="imagenes/davinci.png" alt="Caballero mecánico de Leonardo da Vinci"><div class="tarjeta-historia-texto"><h4>1495 – Leonardo da Vinci</h4><p>Diseñó el caballero mecánico, considerado uno de los primeros antecedentes de los robots humanoides.</p></div></div>
+<div class="tarjeta-historia"><img src="imagenes/unimate.png" alt="Robot Unimate"><div class="tarjeta-historia-texto"><h4>1950–1960 – Primeros robots industriales</h4><p>Aparecen los primeros robots programables para trabajos repetitivos. Un ejemplo es Unimate, utilizado en General Motors en 1961.</p></div></div>
+<div class="tarjeta-historia"><img src="imagenes/unimatee.png" alt="Robot industrial de los años setenta"><div class="tarjeta-historia-texto"><h4>Década de 1970</h4><p>Los robots incorporan sistemas electrónicos y computadoras, mejorando su precisión y programación.</p></div></div>
+<div class="tarjeta-historia"><img src="imagenes/robota.png" alt="Robot humanoide"><div class="tarjeta-historia-texto"><h4>Décadas de 1990 y 2000</h4><p>Surgen robots móviles y humanoides capaces de reconocer su entorno e interactuar con las personas.</p></div></div>
+<div class="tarjeta-historia"><img src="imagenes/develop.png" alt="Robot actual con inteligencia artificial"><div class="tarjeta-historia-texto"><h4>Actualidad</h4><p>Los robots incorporan inteligencia artificial, visión artificial y sistemas autónomos. Se usan en industria, hospitales, hogares, agricultura y exploración espacial.</p></div></div>
+<h3>Línea de tiempo</h3>
+<div class="tabla-wrap"><table><tr><th>Año</th><th>Acontecimiento</th></tr>
+<tr><td>1739</td><td>Jacques de Vaucanson construye su pato mecánico</td></tr>
+<tr><td>1920</td><td>Karel Čapek usa por primera vez la palabra «robot» en R.U.R.</td></tr>
+<tr><td>1942</td><td>Isaac Asimov propone las tres leyes de la robótica</td></tr>
+<tr><td>1954</td><td>George Devol patenta el primer robot programable</td></tr>
+<tr><td>1961</td><td>Unimate trabaja en una planta de General Motors</td></tr>
+<tr><td>1973</td><td>KUKA presenta Famulus, con seis ejes electromecánicos</td></tr>
+<tr><td>1978</td><td>Unimation lanza el robot PUMA y en Japón se desarrolla el SCARA</td></tr>
+<tr><td>1997</td><td>El rover Sojourner explora Marte</td></tr>
+<tr><td>2000</td><td>Honda presenta el humanoide ASIMO</td></tr>
+<tr><td>2008</td><td>Universal Robots vende el primer robot colaborativo comercial</td></tr></table></div>
+<h3 class="seccion-subtitulo">Importancia de la robótica en la actualidad</h3>
+<div class="card-info"><strong>Beneficios:</strong> Los robots son fundamentales para la automatización de procesos:
+<ul><li>Aumentan la productividad en las industrias.</li><li>Mejoran la precisión y calidad de los productos.</li><li>Reducen riesgos al realizar actividades peligrosas.</li><li>Automatizan tareas repetitivas.</li><li>Facilitan exploraciones en lugares de difícil acceso.</li></ul></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 130" role="img" aria-label="Línea de tiempo animada de la robótica"><line x1="20" y1="80" x2="280" y2="80" stroke="#1e3a8a" stroke-width="4"/><circle cx="20" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="20" y="65" font-size="11" fill="#1e293b" text-anchor="middle">1495</text><circle cx="63" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="63" y="105" font-size="11" fill="#1e293b" text-anchor="middle">1739</text><circle cx="107" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="107" y="65" font-size="11" fill="#1e293b" text-anchor="middle">1920</text><circle cx="150" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="150" y="105" font-size="11" fill="#1e293b" text-anchor="middle">1961</text><circle cx="193" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="193" y="65" font-size="11" fill="#1e293b" text-anchor="middle">1973</text><circle cx="236" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="236" y="105" font-size="11" fill="#1e293b" text-anchor="middle">2000</text><circle cx="280" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><text x="280" y="65" font-size="11" fill="#1e293b" text-anchor="middle">2008</text><circle r="9" fill="#f59e0b"><animateMotion path="M20 80 H280" dur="7s" repeatCount="indefinite"/></circle></svg><figcaption>Animación: recorrido por los momentos clave, del caballero de Da Vinci (1495) al primer cobot (2008).</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> Unimate, el primer robot industrial, tomaba piezas metálicas aún calientes de una máquina de fundición a presión y las apilaba. Era una tarea peligrosa para los trabajadores, y ese fue el motivo de usar un robot: quitar a las personas de trabajos riesgosos y repetitivos.</div>`},
+{titulo:"1.2 Estructura mecánica de un robot",contenido:`
+<p>La estructura mecánica es el conjunto de elementos físicos que forman el cuerpo del robot y le permiten moverse y ejecutar tareas. Da soporte a la electrónica, los sensores y los actuadores, y determina la resistencia, estabilidad, precisión y capacidad de carga del robot.</p>
+<p>Un robot manipulador tiene una estructura parecida al brazo humano, por eso sus partes se nombran igual: cintura, hombro, brazo, codo, antebrazo y muñeca.</p>
+${fig(`<svg viewBox="0 0 320 190" role="img" aria-label="Partes de un brazo robótico">
+<rect x="35" y="160" width="60" height="18" rx="3" fill="#334155"/><rect x="52" y="130" width="26" height="30" fill="#475569"/>
+<line x1="65" y1="125" x2="155" y2="65" stroke="#1e3a8a" stroke-width="14" stroke-linecap="round"/><line x1="155" y1="65" x2="245" y2="95" stroke="#3b82f6" stroke-width="11" stroke-linecap="round"/>
+<circle cx="65" cy="125" r="9" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><circle cx="155" cy="65" r="9" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><circle cx="245" cy="95" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/>
+<path d="M252 92 L275 85 M252 100 L275 107" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+${T(65,186,"Base / cintura",11)}${T(40,120,"Hombro",11)}${T(100,85,"Brazo",11)}${T(155,48,"Codo",11)}${T(205,70,"Antebrazo",11)}${T(245,120,"Muñeca",11)}${T(285,78,"Efector",11)}</svg>`,"Partes de un robot manipulador de tipo angular.")}
+<h3>Elementos principales</h3>
+<div class="galeria"><img src="imagenes/robot.png" alt="Robot" class="img-grande"><img src="imagenes/lateral.png" alt="Brazo robótico"><img src="imagenes/carro.png" alt="Chasis de robot móvil"></div>
+<ul><li><strong>Base:</strong> soporte fijo o móvil que ancla el robot y absorbe las cargas.</li><li><strong>Eslabones:</strong> piezas rígidas, normalmente de aluminio, acero o fibra de carbono.</li><li><strong>Articulaciones:</strong> uniones que permiten el movimiento relativo entre eslabones.</li><li><strong>Muñeca:</strong> da orientación a la herramienta, normalmente con 3 giros.</li><li><strong>Efector final:</strong> la pinza o herramienta que hace el trabajo.</li></ul>
+<h3>Tipos de articulaciones</h3>
+<div class="tabla-wrap"><table><tr><th>Articulación</th><th>Movimiento</th><th>GDL</th></tr>
+<tr><td>Rotacional (R)</td><td>Giro alrededor de un eje</td><td>1</td></tr>
+<tr><td>Prismática (P)</td><td>Desplazamiento lineal</td><td>1</td></tr>
+<tr><td>Cilíndrica</td><td>Giro y desplazamiento en el mismo eje</td><td>2</td></tr>
+<tr><td>Planar</td><td>Desplazamiento en un plano</td><td>2</td></tr>
+<tr><td>Esférica (rótula)</td><td>Giro en tres ejes</td><td>3</td></tr></table></div>
+<p>En los robots industriales se usan casi siempre articulaciones rotacionales y prismáticas, porque son fáciles de accionar con un solo motor.</p>
+<h3>Configuraciones típicas</h3>
+<div class="tabla-wrap"><table><tr><th>Configuración</th><th>Articulaciones</th><th>Uso</th></tr>
+<tr><td>Cartesiana</td><td>PPP</td><td>Impresión 3D, CNC, pórticos</td></tr>
+<tr><td>Cilíndrica</td><td>RPP</td><td>Carga y descarga de máquinas</td></tr>
+<tr><td>Esférica (polar)</td><td>RRP</td><td>Soldadura por puntos</td></tr>
+<tr><td>SCARA</td><td>RRP (ejes paralelos)</td><td>Ensamble rápido de electrónica</td></tr>
+<tr><td>Angular (antropomórfica)</td><td>RRR</td><td>Pintura, soldadura, manipulación</td></tr>
+<tr><td>Paralela (delta)</td><td>Varias cadenas cerradas</td><td>Empaque a muy alta velocidad</td></tr></table></div>
+<div class="card-info"><strong>Cadena abierta vs cerrada:</strong> en un robot serie cada eslabón se apoya en el anterior (cadena abierta), lo que da gran alcance. En un robot paralelo varios brazos sostienen la misma plataforma (cadena cerrada), lo que da más rigidez y velocidad pero menos espacio de trabajo.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 165" role="img" aria-label="Robot cartesiano moviendo sus ejes"><rect x="20" y="20" width="260" height="120" fill="none" stroke="#94a3b8" stroke-width="2"/><g><animateTransform attributeName="transform" type="translate" values="0 0;170 0;170 0;0 0" keyTimes="0.000;0.333;0.667;1.000" dur="6s" repeatCount="indefinite"/><rect x="40" y="20" width="14" height="120" fill="#1e3a8a"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 80;0 0" keyTimes="0;.35;.7;1" dur="6s" repeatCount="indefinite"/><rect x="34" y="30" width="26" height="18" rx="3" fill="#3b82f6"/><circle cx="47" cy="39" r="4" fill="#f59e0b"/></g></g><text x="150" y="155" font-size="11" fill="#1e293b" text-anchor="middle">Eje X: puente · Eje Y: carro</text></svg><figcaption>Animación: robot cartesiano (PPP). Cada eje prismático se mueve en línea recta de forma independiente.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> identificar la configuración de un robot por sus articulaciones. Una impresora 3D mueve su boquilla con tres ejes lineales: es <strong>cartesiana (PPP)</strong>. Un robot que pinta carrocerías gira en cintura, hombro y codo: es <strong>angular (RRR)</strong>. Un robot que inserta componentes en tarjetas con dos giros horizontales y un eje vertical: es <strong>SCARA (RRP)</strong>.</div>`},
+{titulo:"1.3 Transmisiones y reductores",contenido:`
+<h3>Transmisiones</h3>
+<p>Las transmisiones llevan el movimiento desde el actuador hasta la articulación. Permiten colocar los motores cerca de la base para que el brazo sea más ligero y tenga menos inercia. Una buena transmisión debe ser compacta, ligera, con poca holgura y alta eficiencia.</p>
+${fig(`<svg viewBox="0 0 300 150" role="img" aria-label="Dos engranes girando">
+<g><animateTransform attributeName="transform" type="rotate" from="0 110 75" to="-360 110 75" dur="8s" repeatCount="indefinite"/><circle cx="110" cy="75" r="50" fill="#dbeafe" stroke="#1e3a8a" stroke-width="12" stroke-dasharray="8 7.7"/><line x1="110" y1="75" x2="110" y2="38" stroke="#1e3a8a" stroke-width="4"/><circle cx="110" cy="75" r="7" fill="#1e3a8a"/></g>
+<g><animateTransform attributeName="transform" type="rotate" from="0 190 75" to="360 190 75" dur="4s" repeatCount="indefinite"/><circle cx="190" cy="75" r="25" fill="#fef3c7" stroke="#f59e0b" stroke-width="12" stroke-dasharray="8 7.7"/><line x1="190" y1="75" x2="190" y2="58" stroke="#b45309" stroke-width="4"/></g>
+${T(110,145,"Rueda (salida, lenta)",11)}${T(205,20,"Piñón (motor, rápido)",11)}</svg>`,"Animación: el piñón del motor gira al doble de velocidad que la rueda de salida (relación 2:1).")}
+<div class="tabla-wrap"><table><tr><th>Entrada → Salida</th><th>Sistema</th><th>Ventaja</th><th>Desventaja</th></tr>
+<tr><td>Circular → circular</td><td>Engranes</td><td>Alta carga y precisión</td><td>Holgura</td></tr>
+<tr><td>Circular → circular</td><td>Correa dentada</td><td>Ligera, distancias grandes</td><td>Se deforma</td></tr>
+<tr><td>Circular → circular</td><td>Cadena</td><td>Gran capacidad de carga</td><td>Ruido</td></tr>
+<tr><td>Circular → lineal</td><td>Husillo de bolas</td><td>Muy preciso, poca fricción</td><td>Costoso</td></tr>
+<tr><td>Circular → lineal</td><td>Piñón–cremallera</td><td>Carreras largas</td><td>Holgura</td></tr>
+<tr><td>Lineal → circular</td><td>Biela–manivela</td><td>Sencillo</td><td>Control difícil</td></tr></table></div>
+<h3>Reductores</h3>
+<p>Los reductores disminuyen la velocidad del motor y aumentan el par. Los motores eléctricos giran rápido (miles de rpm) con poco par, mientras que las articulaciones necesitan girar lento con mucha fuerza.</p>
+<div class="formula">Relación: i = n<sub>entrada</sub> / n<sub>salida</sub> &nbsp;&nbsp;&nbsp; Par de salida: τ<sub>s</sub> = i · τ<sub>motor</sub> · η</div>
+<div class="card-info"><strong>Ejemplo:</strong> un motor de 3000 rpm y 0.5 N·m con un reductor i = 100 y eficiencia η = 0.9 entrega 3000 / 100 = <strong>30 rpm</strong> y 100 · 0.5 · 0.9 = <strong>45 N·m</strong>.</div>
+<div class="tabla-wrap"><table><tr><th>Reductor</th><th>Relación típica</th><th>Holgura</th><th>Uso</th></tr>
+<tr><td>Planetario</td><td>3:1 a 100:1</td><td>Baja</td><td>Ejes de base y servomotores</td></tr>
+<tr><td>Armónico (Harmonic Drive)</td><td>50:1 a 160:1</td><td>Casi nula</td><td>Muñecas y robots colaborativos</td></tr>
+<tr><td>Cicloidal</td><td>30:1 a 170:1</td><td>Muy baja</td><td>Ejes principales con mucha carga</td></tr>
+<tr><td>Sinfín–corona</td><td>10:1 a 100:1</td><td>Media</td><td>Movimientos lentos, autobloqueo</td></tr></table></div>
+<p>El reductor armónico usa un anillo flexible (flexspline) que se deforma con una leva elíptica; por su tamaño pequeño y precisión es muy común en robótica.</p>
+<h3>Accionamiento directo</h3>
+<p>En el accionamiento directo (<em>direct drive</em>) el motor se conecta a la articulación sin reductor.</p>
+<div class="tabla-wrap"><table><tr><th>Ventajas</th><th>Desventajas</th></tr>
+<tr><td>Sin holgura ni desgaste de engranes</td><td>Requiere motores grandes de alto par</td></tr>
+<tr><td>Movimiento suave y silencioso</td><td>Mayor peso y costo</td></tr>
+<tr><td>Alta precisión y respuesta rápida</td><td>Las cargas afectan directamente al motor, el control es más difícil</td></tr></table></div>
+<p>Se usa sobre todo en robots SCARA y mesas giratorias de alta precisión.</p>`},
+{titulo:"1.4 Comparación de sistemas de acción",contenido:`
+<p>Los actuadores convierten energía en movimiento según las órdenes del sistema de control. Se clasifican según la energía que usan.</p>
+<h3>Actuadores neumáticos</h3>
+<p>Usan aire comprimido, normalmente entre 5 y 10 bar. Los más comunes son los cilindros (de simple y doble efecto) y los motores neumáticos de aletas.</p>
+${fig(`<svg viewBox="0 0 320 120" role="img" aria-label="Cilindro neumático extendiendo su vástago">
+<rect x="30" y="35" width="150" height="50" rx="6" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="3"/><circle cx="40" cy="30" r="5" fill="#1e3a8a"/>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;100 0;100 0;0 0" keyTimes="0;.4;.65;1" dur="3s" repeatCount="indefinite"/><rect x="40" y="38" width="12" height="44" fill="#1e3a8a"/><rect x="52" y="54" width="140" height="12" fill="#64748b"/></g>
+${T(40,18,"Aire a presión",11)}${T(105,108,"Cilindro de doble efecto",11)}</svg>`,"Animación: el aire empuja el émbolo y el vástago sale y regresa.")}
+<div class="formula">F = P · A &nbsp;&nbsp; Ejemplo: P = 6 bar (0.6 MPa), Ø = 50 mm → A = 1963 mm² → F ≈ 1178 N</div>
+<h3>Actuadores hidráulicos</h3>
+<p>Usan aceite a presión, normalmente entre 50 y 300 bar. Como el aceite casi no se comprime, son rígidos y precisos con cargas grandes.</p>
+<div class="card-info"><strong>Mismo cilindro, con aceite:</strong> a 200 bar (20 MPa) y Ø = 50 mm, F ≈ 39 270 N. Es decir, unas 33 veces la fuerza del neumático.</div>
+<h3>Actuadores eléctricos</h3>
+<p>Son los más usados en robots industriales por su precisión y facilidad de control.</p>
+<div class="tabla-wrap"><table><tr><th>Motor</th><th>Funcionamiento</th><th>Uso en robótica</th></tr>
+<tr><td>CD con escobillas</td><td>Velocidad proporcional al voltaje</td><td>Robots educativos y móviles</td></tr>
+<tr><td>Paso a paso</td><td>Gira en pasos fijos (ej. 1.8°)</td><td>Impresoras 3D, posicionamiento sencillo</td></tr>
+<tr><td>Servomotor CA / brushless</td><td>Lazo cerrado con encoder</td><td>Robots industriales</td></tr>
+<tr><td>Motor lineal</td><td>Movimiento lineal directo</td><td>Ejes cartesianos rápidos</td></tr></table></div>
+<h3>Comparación general</h3>
+<div class="tabla-wrap"><table><tr><th>Característica</th><th>Neumático</th><th>Hidráulico</th><th>Eléctrico</th></tr>
+<tr><td>Energía</td><td>Aire comprimido</td><td>Aceite a presión</td><td>Corriente eléctrica</td></tr>
+<tr><td>Fuerza</td><td>Baja–media</td><td>Muy alta</td><td>Media–alta</td></tr>
+<tr><td>Precisión</td><td>Baja</td><td>Media</td><td>Alta</td></tr>
+<tr><td>Velocidad</td><td>Alta</td><td>Media</td><td>Alta</td></tr>
+<tr><td>Control</td><td>Difícil (todo-nada)</td><td>Medio</td><td>Fácil</td></tr>
+<tr><td>Limpieza</td><td>Limpio</td><td>Riesgo de fugas</td><td>Limpio</td></tr>
+<tr><td>Mantenimiento</td><td>Bajo</td><td>Alto</td><td>Bajo</td></tr>
+<tr><td>Costo</td><td>Bajo</td><td>Alto</td><td>Medio</td></tr>
+<tr><td>Aplicación típica</td><td>Pinzas</td><td>Cargas pesadas</td><td>Robots industriales</td></tr></table></div>`},
+{titulo:"1.5 Sensores internos",contenido:`
+<p>Los sensores internos informan al controlador sobre el estado del propio robot (posición, velocidad y contacto) y permiten el control en lazo cerrado.</p>
+<h3>Sensores de posición</h3>
+<div class="tabla-wrap"><table><tr><th>Sensor</th><th>Principio</th><th>Característica</th></tr>
+<tr><td>Encoder incremental</td><td>Disco con ranuras y fotodetector; genera pulsos</td><td>Pierde la posición al apagarse</td></tr>
+<tr><td>Encoder absoluto</td><td>Código binario o Gray por posición</td><td>Conserva la posición sin energía</td></tr>
+<tr><td>Potenciómetro</td><td>Resistencia variable</td><td>Barato, poco preciso, se desgasta</td></tr>
+<tr><td>Resolver</td><td>Inducción entre bobinas</td><td>Robusto ante calor y vibración</td></tr>
+<tr><td>LVDT</td><td>Transformador diferencial lineal</td><td>Mide desplazamientos lineales</td></tr></table></div>
+<div class="card-info"><strong>Resolución de un encoder:</strong> 360° / pulsos por vuelta. Con 1024 pulsos: 360 / 1024 ≈ 0.35°. Si se leen los dos canales en cuadratura (×4): 360 / 4096 ≈ 0.088°.</div>
+<h3>Sensores de velocidad</h3>
+<p>El <strong>tacogenerador</strong> es un pequeño generador que produce un voltaje proporcional a la velocidad. En robots modernos la velocidad se calcula con la señal del encoder:</p>
+<div class="formula">ω = Δθ / Δt &nbsp;&nbsp; Ejemplo: 512 pulsos en 0.1 s con encoder de 1024 → 0.5 vueltas / 0.1 s = 5 rev/s = 300 rpm</div>
+<h3>Sensores de presencia</h3>
+<p>Detectan si hay un objeto, sin medir su posición exacta. Sirven para saber si la pinza tomó la pieza o si el robot llegó a un límite.</p>
+<div class="tabla-wrap"><table><tr><th>Sensor</th><th>Detecta</th><th>Alcance típico</th></tr>
+<tr><td>Final de carrera</td><td>Contacto físico</td><td>Contacto</td></tr>
+<tr><td>Inductivo</td><td>Metales</td><td>1 a 40 mm</td></tr>
+<tr><td>Capacitivo</td><td>Casi cualquier material</td><td>1 a 30 mm</td></tr>
+<tr><td>Óptico (fotoeléctrico)</td><td>Objetos que cortan un haz de luz</td><td>Hasta varios metros</td></tr>
+<tr><td>Ultrasónico</td><td>Objetos por eco de sonido</td><td>Centímetros a varios metros</td></tr>
+<tr><td>Efecto Hall</td><td>Imanes</td><td>Pocos milímetros</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 155" role="img" aria-label="Disco de encoder girando y generando pulsos"><g><animateTransform attributeName="transform" type="rotate" values="0.00 80 80;360.00 80 80" keyTimes="0;1" dur="4s" repeatCount="indefinite"/><circle cx="80" cy="80" r="45" fill="#dbeafe" stroke="#1e3a8a" stroke-width="10" stroke-dasharray="8 8"/><circle cx="80" cy="80" r="8" fill="#1e3a8a"/></g><rect x="72" y="18" width="16" height="10" fill="#f59e0b"/><text x="80" y="12" font-size="10" fill="#1e293b" text-anchor="middle">LED</text><clipPath id="clipEnc"><rect x="150" y="20" width="140" height="50"/></clipPath><g clip-path="url(#clipEnc)"><g><animateTransform attributeName="transform" type="translate" values="0 0;-20 0" keyTimes="0;1" dur="0.5s" repeatCount="indefinite"/><polyline points="150,60 150,30 160,30 160,60 170,60 170,30 180,30 180,60 190,60 190,30 200,30 200,60 210,60 210,30 220,30 220,60 230,60 230,30 240,30 240,60 250,60 250,30 260,30 260,60 270,60 270,30 280,30 280,60 290,60 290,30 300,30 300,60 310,60 310,30 320,30 320,60 330,60 330,30 340,30 340,60 350,60 350,30 360,30 360,60 370,60 370,30 380,30 380,60 390,60 390,30 400,30 400,60 410,60 410,30 420,30 420,60 430,60 430,30 440,30 440,60 450,60 450,30 460,30 460,60" fill="none" stroke="#16a34a" stroke-width="2.5"/></g></g><text x="220" y="90" font-size="11" fill="#1e293b" text-anchor="middle">Pulsos del encoder</text><text x="80" y="145" font-size="11" fill="#1e293b" text-anchor="middle">Disco ranurado</text></svg><figcaption>Animación: al girar el disco, las ranuras dejan pasar la luz y se genera un tren de pulsos que el controlador cuenta.</figcaption></figure>`},
+{titulo:"1.6 Elementos terminales",contenido:`
+<p>El elemento terminal o efector final se monta en la muñeca y es lo que interactúa con la pieza o el entorno. Se diseña según la tarea, por lo que un mismo robot puede cambiar de herramienta.</p>
+<h3>Elementos de sujeción</h3>
+<div class="tabla-wrap"><table><tr><th>Tipo</th><th>Accionamiento</th><th>Uso</th></tr>
+<tr><td>Pinza de 2 dedos paralelos</td><td>Neumático o eléctrico</td><td>Piezas prismáticas</td></tr>
+<tr><td>Pinza de 3 dedos</td><td>Eléctrico</td><td>Piezas cilíndricas</td></tr>
+<tr><td>Ventosa</td><td>Vacío</td><td>Vidrio, cartón, láminas</td></tr>
+<tr><td>Electroimán</td><td>Eléctrico</td><td>Piezas de acero</td></tr>
+<tr><td>Pinza suave (soft gripper)</td><td>Neumático</td><td>Frutas y objetos frágiles</td></tr></table></div>
+<div class="formula">Fuerza de sujeción por fricción: F = m · (g + a) · S / (μ · n)</div>
+<div class="card-info"><strong>Ejemplo:</strong> pieza de 2 kg, aceleración 3 m/s², μ = 0.3, n = 2 dedos y factor de seguridad S = 2: F = 2 · 12.81 · 2 / 0.6 ≈ <strong>85 N</strong> por la pinza.</div>
+<h3>Herramientas</h3>
+<p>Antorchas de soldadura por arco, pinzas de soldadura por puntos, pistolas de pintura, atornilladores, taladros, fresas y cabezales de corte por láser o chorro de agua.</p>
+<div class="card-info"><strong>Cambiador de herramienta:</strong> dispositivo que permite al robot dejar una herramienta y tomar otra de forma automática, con conexiones neumáticas y eléctricas incluidas.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 150" role="img" aria-label="Ventosa levantando una caja"><line x1="20" y1="140" x2="280" y2="140" stroke="#94a3b8" stroke-width="3"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 40;0 40;0 0;0 0" keyTimes="0;.3;.45;.75;1" dur="5s" repeatCount="indefinite"/><line x1="150" y1="10" x2="150" y2="55" stroke="#334155" stroke-width="6"/><path d="M135 70 L165 70 L157 55 L143 55 Z" fill="#1e3a8a"/></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 -40;0 -40" keyTimes="0;.3;.45;.75;1" dur="5s" repeatCount="indefinite"/><rect x="125" y="110" width="50" height="30" rx="2" fill="#f59e0b"/></g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.3;.4;.9;1" dur="5s" repeatCount="indefinite" /><text x="220" y="80" font-size="12" fill="#16a34a" text-anchor="middle">Vacío activado</text></g></svg><figcaption>Animación: la ventosa baja, genera vacío, levanta la caja y la sostiene.</figcaption></figure><h3>Video: elemento terminal en un robot colaborativo</h3>${videoLocal("videos/cobot-pinza.mp4","Robot colaborativo de 6 ejes trabajando con su elemento terminal sobre la mesa del laboratorio.")}`},
+{titulo:"1.7 Tipos y características de robots",contenido:`
+<h3>Clasificación por aplicación</h3>
+<ul><li><strong>Industriales:</strong> manipuladores para soldadura, pintura, ensamble y paletizado.</li><li><strong>De servicio:</strong> médicos, de limpieza, de logística y domésticos.</li><li><strong>Móviles:</strong> con ruedas, orugas o patas; incluye drones y vehículos autónomos.</li><li><strong>Humanoides:</strong> imitan la forma y movimientos humanos.</li><li><strong>Colaborativos (cobots):</strong> trabajan junto a personas con sensores de fuerza que los detienen al tocar algo.</li></ul>
+<h3>Clasificación por generación</h3>
+<div class="tabla-wrap"><table><tr><th>Generación</th><th>Característica</th></tr>
+<tr><td>1ª</td><td>Repiten una secuencia fija, sin sensores externos</td></tr>
+<tr><td>2ª</td><td>Usan sensores para adaptarse a su entorno</td></tr>
+<tr><td>3ª</td><td>Toman decisiones con visión e inteligencia artificial</td></tr></table></div>
+<h3>Características técnicas</h3>
+<div class="tabla-wrap"><table><tr><th>Característica</th><th>Descripción</th></tr>
+<tr><td>Grados de libertad</td><td>Movimientos independientes del robot</td></tr>
+<tr><td>Espacio de trabajo</td><td>Volumen que alcanza el efector final</td></tr>
+<tr><td>Capacidad de carga</td><td>Masa máxima que puede manipular</td></tr>
+<tr><td>Precisión</td><td>Diferencia entre la posición ordenada y la alcanzada</td></tr>
+<tr><td>Repetibilidad</td><td>Capacidad de volver al mismo punto (en robots industriales suele ser de centésimas de milímetro)</td></tr>
+<tr><td>Velocidad</td><td>Rapidez máxima de las articulaciones o del efector</td></tr>
+<tr><td>Resolución</td><td>Movimiento más pequeño que puede realizar</td></tr></table></div>
+<div class="card-info"><strong>Precisión vs repetibilidad:</strong> un robot puede llegar siempre al mismo punto (buena repetibilidad) aunque ese punto esté un poco desviado del ordenado (mala precisión). En la industria importa más la repetibilidad.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 162" role="img" aria-label="Comparación de precisión y repetibilidad"><circle cx="80" cy="70" r="15" fill="none" stroke="#94a3b8"/><circle cx="80" cy="70" r="30" fill="none" stroke="#94a3b8"/><circle cx="80" cy="70" r="45" fill="none" stroke="#94a3b8"/><circle cx="80" cy="70" r="3" fill="#1e293b"/><circle cx="220" cy="70" r="15" fill="none" stroke="#94a3b8"/><circle cx="220" cy="70" r="30" fill="none" stroke="#94a3b8"/><circle cx="220" cy="70" r="45" fill="none" stroke="#94a3b8"/><circle cx="220" cy="70" r="3" fill="#1e293b"/><circle cx="102" cy="52" r="4" fill="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.12;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="105" cy="55" r="4" fill="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="100" cy="50" r="4" fill="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.38;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="104" cy="49" r="4" fill="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.50;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="99" cy="54" r="4" fill="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.62;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="103" cy="53" r="4" fill="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.75;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="195" cy="78" r="4" fill="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.12;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="238" cy="50" r="4" fill="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="225" cy="98" r="4" fill="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.38;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="208" cy="46" r="4" fill="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.50;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="248" cy="80" r="4" fill="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.62;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><circle cx="200" cy="92" r="4" fill="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.75;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></circle><text x="80" y="140" font-size="11" fill="#1e293b" text-anchor="middle">Buena repetibilidad</text><text x="80" y="154" font-size="11" fill="#1e293b" text-anchor="middle">baja precisión</text><text x="220" y="140" font-size="11" fill="#1e293b" text-anchor="middle">Mala repetibilidad</text><text x="220" y="154" font-size="11" fill="#1e293b" text-anchor="middle">buena precisión promedio</text></svg><figcaption>Animación: cada punto es un intento del robot por llegar al centro del objetivo.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> un robot va 10 veces al mismo punto. Todas sus llegadas quedan dentro de un círculo de ±0.02 mm, pero el centro de ese grupo está desplazado 0.5 mm del punto ordenado. Su <strong>repetibilidad es ±0.02 mm</strong> y su <strong>precisión es 0.5 mm</strong>. El error de precisión se corrige calibrando; el de repetibilidad no.</div>`},
+{titulo:"1.8 Grados de libertad y espacio de trabajo",contenido:`
+<p>Los <strong>grados de libertad (GDL)</strong> son el número de movimientos independientes que puede hacer un robot. En un robot serie, cada articulación simple suma un GDL.</p>
+<div class="card-info"><strong>¿Por qué 6 GDL?</strong> Un objeto en el espacio tiene 3 posiciones (x, y, z) y 3 orientaciones (giros). Para colocar una herramienta en cualquier posición y orientación se necesitan 6 GDL. Con más de 6 el robot es <em>redundante</em> y puede esquivar obstáculos.</div>
+<div class="formula">Fórmula de Grübler (mecanismos espaciales): GDL = 6(n − 1 − j) + Σ f<sub>i</sub></div>
+<p>Donde n es el número de eslabones (incluida la base), j el número de articulaciones y f<sub>i</sub> los GDL de cada articulación.</p>
+<div class="tabla-wrap"><table><tr><th>Robot</th><th>GDL típicos</th></tr>
+<tr><td>Cartesiano</td><td>3</td></tr><tr><td>SCARA</td><td>4</td></tr><tr><td>Angular industrial</td><td>6</td></tr><tr><td>Colaborativo redundante</td><td>7</td></tr><tr><td>Brazo humano</td><td>7</td></tr></table></div>
+<h3>Espacio de trabajo</h3>
+<p>Es el volumen que puede alcanzar el efector final. Depende de la configuración, la longitud de los eslabones y los límites de giro de las articulaciones.</p>
+${fig(`<svg viewBox="0 0 320 220" role="img" aria-label="Espacio de trabajo en forma de anillo de un brazo de dos eslabones">
+<circle cx="160" cy="110" r="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/><circle cx="160" cy="110" r="20" fill="#fff" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="160" y1="110" x2="220" y2="110" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round"/><line x1="220" y1="110" x2="248" y2="76" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="110" r="6" fill="#1e3a8a"/>
+${T(160,30,"Rmáx = L1 + L2 = 50 cm",11)}${T(160,150,"Rmín = |L1 − L2| = 10 cm",11)}</svg>`,"Espacio de trabajo de un brazo planar con L1 = 30 cm y L2 = 20 cm: un anillo entre 10 y 50 cm.")}
+<div class="tabla-wrap"><table><tr><th>Configuración</th><th>Forma del espacio de trabajo</th></tr>
+<tr><td>Cartesiana</td><td>Prisma rectangular</td></tr><tr><td>Cilíndrica</td><td>Cilindro hueco</td></tr><tr><td>Esférica</td><td>Esfera hueca (sección)</td></tr><tr><td>SCARA</td><td>Cilindro con forma de riñón</td></tr><tr><td>Angular</td><td>Esfera irregular</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Brazo barriendo su espacio de trabajo"><line x1="20" y1="140" x2="290" y2="140" stroke="#cbd5e1"/><path d="M50 140 A100 100 0 0 1 250 140" fill="none" stroke="#1e3a8a" stroke-dasharray="4 3"/><path d="M130 140 A20 20 0 0 1 170 140" fill="none" stroke="#1e3a8a" stroke-dasharray="3 3"/><rect x="132" y="140" width="36" height="10" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 150 140;-60.00 150 140;-120.00 150 140;-180.00 150 140;-120.00 150 140;-60.00 150 140;0.00 150 140" keyTimes="0.000;0.167;0.333;0.500;0.667;0.833;1.000" dur="9s" repeatCount="indefinite"/><line x1="150" y1="140" x2="210" y2="140" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 210 140;40.00 210 140;150.00 210 140;90.00 210 140;-40.00 210 140;-150.00 210 140;0.00 210 140" keyTimes="0.000;0.167;0.333;0.500;0.667;0.833;1.000" dur="9s" repeatCount="indefinite"/><line x1="210" y1="140" x2="250" y2="140" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="140" r="6" fill="#f59e0b"/></g><circle cx="210" cy="140" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></g><circle cx="150" cy="140" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></svg><figcaption>Animación: al combinar θ1 y θ2 la punta del brazo recorre todo el espacio entre el radio mínimo y el máximo (líneas punteadas).</figcaption></figure>`},
+{titulo:"1.9 Aplicaciones",contenido:`
+<p>La robótica está presente en casi todos los sectores. La industria automotriz y la electrónica son los que más robots usan en el mundo.</p>
+<div class="tabla-wrap"><table><tr><th>Sector</th><th>Aplicación</th><th>Robot típico</th></tr>
+<tr><td>Automotriz</td><td>Soldadura de carrocerías, pintura</td><td>Angular de 6 GDL</td></tr>
+<tr><td>Electrónica</td><td>Ensamble de tarjetas, inserción de componentes</td><td>SCARA</td></tr>
+<tr><td>Alimentos</td><td>Empaque y clasificación</td><td>Delta</td></tr>
+<tr><td>Logística</td><td>Paletizado, almacenes automáticos</td><td>Móviles y paletizadores</td></tr>
+<tr><td>Medicina</td><td>Cirugía de mínima invasión, rehabilitación</td><td>Robots quirúrgicos y exoesqueletos</td></tr>
+<tr><td>Agricultura</td><td>Cosecha, fumigación, ordeña</td><td>Móviles con visión</td></tr>
+<tr><td>Espacio</td><td>Exploración planetaria</td><td>Rovers</td></tr>
+<tr><td>Hogar</td><td>Limpieza</td><td>Aspiradoras robot</td></tr></table></div>
+<h3>Tareas industriales más comunes</h3>
+<ul><li><strong>Manipulación (pick and place):</strong> tomar piezas de un lugar y dejarlas en otro.</li><li><strong>Soldadura:</strong> por puntos y por arco, con alta repetibilidad.</li><li><strong>Pintura y recubrimiento:</strong> capas uniformes y sin exponer a personas a solventes.</li><li><strong>Maquinado:</strong> desbarbado, pulido y fresado.</li><li><strong>Inspección:</strong> con cámaras y visión artificial.</li></ul>
+<div class="card-info"><strong>Industria 4.0:</strong> los robots actuales se conectan en red, envían datos de producción y trabajan con sistemas de visión, inteligencia artificial y robots colaborativos.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 150" role="img" aria-label="Banda transportadora con cajas"><rect x="20" y="110" width="270" height="20" rx="10" fill="#94a3b8"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 30 120;360.00 30 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="30" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="30" y1="111" x2="30" y2="129" stroke="#334155" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 70 120;360.00 70 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="70" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="70" y1="111" x2="70" y2="129" stroke="#334155" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 110 120;360.00 110 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="110" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="110" y1="111" x2="110" y2="129" stroke="#334155" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 150 120;360.00 150 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="150" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="150" y1="111" x2="150" y2="129" stroke="#334155" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 190 120;360.00 190 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="190" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="190" y1="111" x2="190" y2="129" stroke="#334155" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 230 120;360.00 230 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="230" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="230" y1="111" x2="230" y2="129" stroke="#334155" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 270 120;360.00 270 120" keyTimes="0;1" dur="1s" repeatCount="indefinite"/><circle cx="270" cy="120" r="9" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><line x1="270" y1="111" x2="270" y2="129" stroke="#334155" stroke-width="2"/></g><rect x="-20" y="88" width="28" height="22" rx="2" fill="#f59e0b"><animateTransform attributeName="transform" type="translate" values="0 0;320 0" dur="6s" begin="-0s" repeatCount="indefinite"/></rect><rect x="-20" y="88" width="28" height="22" rx="2" fill="#f59e0b"><animateTransform attributeName="transform" type="translate" values="0 0;320 0" dur="6s" begin="-2s" repeatCount="indefinite"/></rect><rect x="-20" y="88" width="28" height="22" rx="2" fill="#f59e0b"><animateTransform attributeName="transform" type="translate" values="0 0;320 0" dur="6s" begin="-4s" repeatCount="indefinite"/></rect><text x="150" y="148" font-size="11" fill="#1e293b" text-anchor="middle">Línea de empaque automatizada</text></svg><figcaption>Animación: banda transportadora que alimenta una celda robótica de empaque.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> una celda de paletizado tiene un ciclo de 6 s por caja. En una hora coloca 3600 / 6 = <strong>600 cajas</strong>; en un turno de 8 horas, <strong>4800 cajas</strong>, sin pausas y siempre con el mismo acomodo.</div><h3>Video: robot colaborativo en una celda con banda transportadora</h3>${videoLocal("videos/celda-banda.mp4","Aplicación real en el laboratorio: el robot manipula piezas junto a una banda transportadora, igual que en la animación anterior.")}`},
+{titulo:"1.10 Programación básica de sistema robótico industrial",contenido:`
+<p>Un robot industrial se programa con la <strong>consola de programación</strong> (<em>teach pendant</em>): un control portátil con pantalla, joystick o teclas de movimiento, paro de emergencia y botón de habilitación.</p>
+<h3>Modos de operación</h3>
+<div class="tabla-wrap"><table><tr><th>Modo</th><th>Descripción</th></tr>
+<tr><td>Manual reducido (T1)</td><td>Velocidad limitada (máximo 250 mm/s) para programar con seguridad</td></tr>
+<tr><td>Manual a velocidad total (T2)</td><td>Prueba del programa a velocidad real con el botón de habilitación presionado</td></tr>
+<tr><td>Automático</td><td>El programa corre solo, sin personas dentro de la celda</td></tr></table></div>
+<h3>Sistemas de coordenadas para mover el robot</h3>
+<ul><li><strong>Articulares (Joint):</strong> se mueve cada eje por separado.</li><li><strong>Mundo / base:</strong> el efector se mueve en X, Y, Z respecto a la base.</li><li><strong>Herramienta (Tool):</strong> el movimiento sigue los ejes de la herramienta.</li><li><strong>Usuario / objeto:</strong> respecto a una mesa o pieza.</li></ul>
+<h3>Instrucciones básicas</h3>
+<div class="tabla-wrap"><table><tr><th>Instrucción</th><th>Función</th></tr>
+<tr><td>MoveJ / PTP</td><td>Movimiento articular, el más rápido</td></tr>
+<tr><td>MoveL / LIN</td><td>Movimiento en línea recta</td></tr>
+<tr><td>MoveC / CIRC</td><td>Movimiento en arco circular</td></tr>
+<tr><td>SetDO</td><td>Activa una salida (por ejemplo, cerrar la pinza)</td></tr>
+<tr><td>WaitDI</td><td>Espera una entrada (por ejemplo, un sensor)</td></tr>
+<tr><td>WaitTime</td><td>Espera un tiempo</td></tr></table></div>
+<h3>Ejemplo: tomar y dejar una pieza</h3>
+<div class="formula">MoveJ home, v1000, z50, tool0;<br>MoveJ sobre_pieza, v500, z10, tool0;<br>MoveL pieza, v100, fine, tool0;<br>SetDO pinza, 1;&nbsp;&nbsp;! cerrar pinza<br>WaitTime 0.5;<br>MoveL sobre_pieza, v100, z10, tool0;<br>MoveJ destino, v500, fine, tool0;<br>SetDO pinza, 0;&nbsp;&nbsp;! abrir pinza<br>MoveJ home, v1000, z50, tool0;</div>
+<div class="card-info"><strong>Seguridad:</strong> antes de mover el robot se verifica el paro de emergencia, se trabaja en T1 y se usa el botón de habilitación de tres posiciones: el robot se detiene si se suelta o si se aprieta de más.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 155" role="img" aria-label="Ciclo de tomar y dejar una pieza"><path d="M60 40 L100 70 L100 120 L100 70 L230 70 L230 120 L230 70 L60 40" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 4"/><text x="60" y="30" font-size="11" fill="#1e293b" text-anchor="middle">Home</text><text x="100" y="145" font-size="11" fill="#1e293b" text-anchor="middle">Pieza</text><text x="230" y="145" font-size="11" fill="#1e293b" text-anchor="middle">Destino</text><line x1="70" y1="132" x2="260" y2="132" stroke="#94a3b8" stroke-width="2"/><rect x="90" y="112" width="20" height="18" fill="#16a34a"><animate attributeName="opacity" values="1;0;0" keyTimes="0;.181;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="220" y="112" width="20" height="18" fill="#16a34a" opacity="0"><animate attributeName="opacity" values="0;0;1" keyTimes="0;.688;1" dur="6s" repeatCount="indefinite" calcMode="discrete"/></rect><g><animateMotion path="M60 40 L100 70 L100 120 L100 70 L230 70 L230 120 L230 70 L60 40" dur="6s" repeatCount="indefinite"/><rect x="-10" y="-8" width="20" height="18" fill="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.181;.688" dur="6s" repeatCount="indefinite" calcMode="discrete"/></rect><circle r="7" fill="#1e3a8a"/></g></svg><figcaption>Animación: el programa de ejemplo en acción: home, aproximación, tomar, trasladar, dejar y regresar.</figcaption></figure><h3>Video: simulación de trayectorias y puntos en robot colaborativo</h3>${videoLocal("videos/simulacion-cobot-trayectoria.mp4","Simulación gráfica en entorno PolyScope/UR de movimientos articulares (MoveJ), esperas y salidas digitales en un robot colaborativo.")}`},
+
+{titulo:"Recursos multimedia de la Unidad 1",contenido:`
+<p>La morfología de un robot se entiende mejor viéndolo en movimiento. En esta sección se reúnen animaciones, videos y páginas de consulta sobre la estructura, los actuadores, los sensores y los elementos terminales.</p>
+${fig(`<svg viewBox="0 0 300 165" role="img" aria-label="Pinza robótica cerrándose sobre una pieza">
+<rect x="130" y="4" width="40" height="36" rx="4" fill="#1e3a8a"/><rect x="95" y="40" width="110" height="14" rx="4" fill="#334155"/>
+<g><rect x="100" y="54" width="14" height="62" rx="3" fill="#64748b"/><animateTransform attributeName="transform" type="translate" values="0 0;28 0;28 0;0 0" keyTimes="0;.4;.7;1" dur="3s" repeatCount="indefinite"/></g>
+<g><rect x="186" y="54" width="14" height="62" rx="3" fill="#64748b"/><animateTransform attributeName="transform" type="translate" values="0 0;-28 0;-28 0;0 0" keyTimes="0;.4;.7;1" dur="3s" repeatCount="indefinite"/></g>
+<rect x="142" y="80" width="16" height="36" rx="2" fill="#f59e0b"/><line x1="60" y1="118" x2="240" y2="118" stroke="#cbd5e1" stroke-width="3"/>
+${T(150,150,"Pinza de dos dedos (elemento terminal)")}</svg>`,"Animación: una pinza paralela se cierra para sujetar una pieza y la vuelve a soltar.")}
+<h3>Dato curioso</h3>
+<div class="card-info"><strong>¿De dónde viene la palabra «robot»?</strong> Del checo <em>robota</em>, que significa trabajo forzado. La usó por primera vez Karel Čapek en su obra de teatro R.U.R. (1920).</div>
+<div class="card-info"><strong>Las tres leyes de la robótica:</strong> Isaac Asimov las propuso en 1942: un robot no debe dañar a un humano, debe obedecer órdenes salvo que contradigan la primera ley, y debe protegerse a sí mismo salvo que contradiga las anteriores.</div>
+<h3>Videos recomendados</h3>
+${links([["Video","Historia de la robótica",yt("historia de la robotica documental")],["Video","Unimate: el primer robot industrial",yt("Unimate primer robot industrial General Motors")],["Video","Cómo funciona un Harmonic Drive",yt("como funciona harmonic drive reductor")],["Video","Actuadores neumáticos vs hidráulicos vs eléctricos",yt("actuadores neumaticos hidraulicos electricos robotica")],["Video","Cómo funciona un encoder",yt("como funciona un encoder incremental absoluto")],["Video","Tipos de grippers robóticos",yt("tipos de grippers efector final robot")]])}
+<h3>Páginas de consulta</h3>
+${links([["Página","Robótica (Wikipedia)",wiki("Robótica")],["Página","Robot industrial (Wikipedia)",wiki("Robot_industrial")],["Página","Actuador (Wikipedia)",wiki("Actuador")],["Página","Servomotor (Wikipedia)",wiki("Servomotor")],["Página","Codificador rotatorio / encoder (Wikipedia)",wiki("Codificador_rotatorio")],["Página","Federación Internacional de Robótica (IFR)","https://ifr.org"]])}`}
+]},
+{unidad:"Unidad 2: Cinemática de Robots",subtemas:[
+{titulo:"2.1 Sistemas de coordenadas",contenido:`
+<p>La cinemática estudia el movimiento del robot sin considerar las fuerzas que lo producen. Para describir ese movimiento primero hay que saber dónde está cada punto y hacia dónde apunta cada pieza, y eso se hace con sistemas de coordenadas.</p>
+<h3>Representación de un punto</h3>
+${fig(`<svg viewBox="0 0 300 200" role="img" aria-label="Sistema de coordenadas con un punto P">
+<line x1="100" y1="140" x2="100" y2="25" stroke="#2563eb" stroke-width="3"/><line x1="100" y1="140" x2="240" y2="140" stroke="#16a34a" stroke-width="3"/><line x1="100" y1="140" x2="45" y2="185" stroke="#dc2626" stroke-width="3"/>
+${T(100,18,"z")}${T(250,144,"y")}${T(38,192,"x")}
+<line x1="100" y1="140" x2="190" y2="70" stroke="#1e3a8a" stroke-width="2"/><line x1="190" y1="70" x2="190" y2="160" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="190" y1="160" x2="72" y2="162" stroke="#94a3b8" stroke-dasharray="4 3"/>
+<circle cx="190" cy="70" r="6" fill="#f59e0b"/>${T(220,64,"P(x, y, z)")}${T(135,95,"p",13)}</svg>`,"Un punto P se ubica con un vector de posición p desde el origen del sistema.")}
+<div class="tabla-wrap"><table><tr><th>Sistema</th><th>Coordenadas</th><th>Conversión a cartesianas</th></tr>
+<tr><td>Cartesiano</td><td>(x, y, z)</td><td>—</td></tr>
+<tr><td>Cilíndrico</td><td>(r, θ, z)</td><td>x = r·cosθ, y = r·senθ, z = z</td></tr>
+<tr><td>Esférico</td><td>(r, θ, φ)</td><td>x = r·senφ·cosθ, y = r·senφ·senθ, z = r·cosφ</td></tr></table></div>
+<div class="card-info"><strong>Ejemplo:</strong> el punto cilíndrico (r = 10, θ = 30°, z = 5) en cartesianas es x = 10·cos30° = 8.66, y = 10·sen30° = 5, z = 5.</div>
+<h3>Descripciones espaciales</h3>
+<p>Un cuerpo rígido queda totalmente descrito con su posición y su orientación respecto a un sistema de referencia.</p>
+<ul><li><strong>Posición:</strong> vector <sup>A</sup>P = [p<sub>x</sub> p<sub>y</sub> p<sub>z</sub>]<sup>T</sup>, que indica dónde está el origen del cuerpo visto desde el sistema {A}.</li>
+<li><strong>Orientación:</strong> matriz de rotación <sup>A</sup>R<sub>B</sub> de 3×3. Sus columnas son los ejes x, y, z del sistema {B} expresados en {A}. También se puede describir con ángulos de Euler, ángulos roll-pitch-yaw o cuaternios.</li>
+<li><strong>Ejes de referencia:</strong> sistemas de coordenadas fijos al mundo, a la base, a cada eslabón y a la herramienta.</li></ul>
+<div class="tabla-wrap"><table><tr><th>Sistema de referencia</th><th>Dónde se coloca</th></tr>
+<tr><td>Mundo {W}</td><td>Un punto fijo de la celda de trabajo</td></tr>
+<tr><td>Base {0}</td><td>En la base del robot</td></tr>
+<tr><td>Eslabón {i}</td><td>En cada articulación</td></tr>
+<tr><td>Herramienta {T} (TCP)</td><td>En la punta de la herramienta</td></tr>
+<tr><td>Usuario / objeto {U}</td><td>Sobre la mesa o la pieza de trabajo</td></tr></table></div>
+<div class="card-info"><strong>Regla de la mano derecha:</strong> con los dedos de la mano derecha se gira de x hacia y; el pulgar indica la dirección positiva de z.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 150" role="img" aria-label="Punto girando en coordenadas polares"><line x1="80" y1="130" x2="230" y2="130" stroke="#dc2626" stroke-width="3"/><line x1="80" y1="130" x2="80" y2="-20" stroke="#16a34a" stroke-width="3"/><text x="238" y="134" font-size="11" fill="#1e293b" text-anchor="middle">x</text><text x="80" y="-26" font-size="11" fill="#1e293b" text-anchor="middle">y</text><g><animateTransform attributeName="transform" type="rotate" values="0.00 80 130;-80.00 80 130;0.00 80 130" keyTimes="0;.5;1" dur="6s" repeatCount="indefinite"/><line x1="80" y1="130" x2="180" y2="130" stroke="#1e3a8a" stroke-width="3"/><circle cx="180" cy="130" r="7" fill="#f59e0b"/><text x="140" y="122" font-size="11" fill="#1e293b" text-anchor="middle">r</text></g><path d="M110 130 A30 30 0 0 0 103 112" fill="none" stroke="#64748b"/><text x="122" y="118" font-size="11" fill="#1e293b" text-anchor="middle">θ</text></svg><figcaption>Animación: el punto conserva su distancia r al origen mientras cambia θ; sus coordenadas cartesianas cambian como x = r·cosθ, y = r·senθ.</figcaption></figure>`},
+{titulo:"2.2 Movimiento rígido y transformaciones homogéneas",contenido:`
+<p>Un movimiento rígido combina una rotación y una traslación sin deformar el cuerpo: las distancias entre sus puntos no cambian.</p>
+<h3>Rotaciones</h3>
+<p>Las rotaciones básicas giran un ángulo alrededor de un solo eje (c = cos, s = sen):</p>
+<div class="formula">R<sub>x</sub>(α) = [1 0 0; 0 cα −sα; 0 sα cα]<br>R<sub>y</sub>(β) = [cβ 0 sβ; 0 1 0; −sβ 0 cβ]<br>R<sub>z</sub>(θ) = [cθ −sθ 0; sθ cθ 0; 0 0 1]</div>
+<h3>Composición de rotaciones</h3>
+<ul><li><strong>Respecto a ejes fijos:</strong> cada nueva rotación se <em>premultiplica</em>: R = R<sub>2</sub>·R<sub>1</sub>.</li><li><strong>Respecto a ejes móviles (actuales):</strong> cada nueva rotación se <em>postmultiplica</em>: R = R<sub>1</sub>·R<sub>2</sub>.</li></ul>
+<div class="card-info"><strong>Importante:</strong> el producto de matrices no es conmutativo. Girar 90° en x y luego 90° en z no deja el objeto igual que girar primero en z y luego en x.</div>
+<h3>Propiedades de las rotaciones</h3>
+<div class="tabla-wrap"><table><tr><th>Propiedad</th><th>Expresión</th></tr>
+<tr><td>Ortogonal</td><td>R<sup>T</sup>·R = I</td></tr>
+<tr><td>Inversa igual a la traspuesta</td><td>R<sup>−1</sup> = R<sup>T</sup></td></tr>
+<tr><td>Determinante</td><td>det(R) = +1</td></tr>
+<tr><td>Columnas y filas</td><td>Vectores unitarios y perpendiculares entre sí</td></tr>
+<tr><td>Conserva distancias</td><td>‖R·p‖ = ‖p‖</td></tr>
+<tr><td>Grupo</td><td>Todas forman el grupo especial ortogonal SO(3)</td></tr></table></div>
+<h3>Matrices antisimétricas</h3>
+<p>Una matriz S es antisimétrica si S<sup>T</sup> = −S. Para un vector a = (a<sub>x</sub>, a<sub>y</sub>, a<sub>z</sub>):</p>
+<div class="formula">S(a) = [0 −a<sub>z</sub> a<sub>y</sub>; a<sub>z</sub> 0 −a<sub>x</sub>; −a<sub>y</sub> a<sub>x</sub> 0] &nbsp;&nbsp; S(a)·b = a × b &nbsp;&nbsp; Ṙ = S(ω)·R</div>
+<p>Sirven para escribir el producto cruz como multiplicación de matrices y para calcular la derivada de una rotación, que relaciona la orientación con la velocidad angular ω.</p>
+<h3>Matrices y transformaciones homogéneas</h3>
+<p>Una matriz homogénea de 4×4 junta rotación y traslación en una sola operación:</p>
+<div class="formula">T = [ R  p ; 0 0 0 1 ] &nbsp;&nbsp;&nbsp; T<sup>−1</sup> = [ R<sup>T</sup>  −R<sup>T</sup>·p ; 0 0 0 1 ]</div>
+<p>Los puntos se escriben con un 1 al final: [x y z 1]<sup>T</sup>. Para encadenar sistemas se multiplican: <sup>0</sup>T<sub>2</sub> = <sup>0</sup>T<sub>1</sub>·<sup>1</sup>T<sub>2</sub>.</p>
+<div class="card-info"><strong>Ejemplo:</strong> el sistema {B} está girado 90° en z y trasladado (2, 0, 0) respecto a {A}. El punto <sup>B</sup>P = (1, 0, 0) en {A} es: R<sub>z</sub>(90°)·(1, 0, 0) + (2, 0, 0) = (0, 1, 0) + (2, 0, 0) = <strong>(2, 1, 0)</strong>.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Sistema B trasladándose y girando respecto a A"><g opacity=".45"><line x1="60" y1="130" x2="105" y2="130" stroke="#64748b" stroke-width="3"/><line x1="60" y1="130" x2="60" y2="85" stroke="#64748b" stroke-width="3"/><text x="113" y="134" font-size="11" fill="#1e293b" text-anchor="middle">x</text><text x="60" y="79" font-size="11" fill="#1e293b" text-anchor="middle">y</text><text x="55" y="148" font-size="11" fill="#1e293b" text-anchor="middle">{A}</text></g><g><animateTransform attributeName="transform" type="translate" values="0 0;100 0;100 0;100 0;0 0" keyTimes="0;.3;.55;.85;1" dur="7s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 60 130;0.00 60 130;0.00 60 130;-90.00 60 130;-90.00 60 130;0.00 60 130" keyTimes="0;.3;.4;.6;.85;1" dur="7s" repeatCount="indefinite"/><line x1="60" y1="130" x2="105" y2="130" stroke="#dc2626" stroke-width="3"/><line x1="60" y1="130" x2="60" y2="85" stroke="#16a34a" stroke-width="3"/><text x="113" y="134" font-size="11" fill="#1e293b" text-anchor="middle">x</text><text x="60" y="79" font-size="11" fill="#1e293b" text-anchor="middle">y</text><circle cx="100" cy="130" r="6" fill="#f59e0b"/></g><text x="60" y="150" font-size="11" fill="#1e293b" text-anchor="middle">{B}</text></g></svg><figcaption>Animación del ejemplo: {B} se traslada y luego gira 90° en z. El punto naranja (1, 0, 0) en {B} termina en (2, 1, 0) visto desde {A}.</figcaption></figure>`},
+{titulo:"2.3 Representación de Denavit-Hartenberg",contenido:`
+<p>El método Denavit-Hartenberg (D-H, 1955) es una forma estándar de colocar un sistema de coordenadas en cada eslabón y describir la relación entre eslabones con solo cuatro parámetros.</p>
+<div class="tabla-wrap"><table><tr><th>Parámetro</th><th>Significado</th><th>Variable en articulación</th></tr>
+<tr><td>θ<sub>i</sub></td><td>Ángulo de giro alrededor de z<sub>i−1</sub></td><td>Rotacional</td></tr>
+<tr><td>d<sub>i</sub></td><td>Desplazamiento a lo largo de z<sub>i−1</sub></td><td>Prismática</td></tr>
+<tr><td>a<sub>i</sub></td><td>Distancia a lo largo de x<sub>i</sub> (longitud del eslabón)</td><td>Constante</td></tr>
+<tr><td>α<sub>i</sub></td><td>Ángulo de giro alrededor de x<sub>i</sub> (torsión)</td><td>Constante</td></tr></table></div>
+<h3>Pasos para asignar los sistemas</h3>
+<ul><li>Numerar eslabones (base = 0) y articulaciones.</li><li>Colocar z<sub>i−1</sub> sobre el eje de movimiento de la articulación i.</li><li>Colocar x<sub>i</sub> en la perpendicular común entre z<sub>i−1</sub> y z<sub>i</sub>.</li><li>Completar y<sub>i</sub> con la regla de la mano derecha.</li><li>Medir θ, d, a y α y armar la tabla D-H.</li></ul>
+<div class="formula">A<sub>i</sub> = Rot<sub>z</sub>(θ)·Tras<sub>z</sub>(d)·Tras<sub>x</sub>(a)·Rot<sub>x</sub>(α)<br><br>A<sub>i</sub> = [cθ  −cα·sθ  sα·sθ  a·cθ;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sθ  cα·cθ  −sα·cθ  a·sθ;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0  sα  cα  d;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0  0  0  1]</div>
+<h3>Ejemplo: tablas D-H</h3>
+<div class="tabla-wrap"><table><tr><th>Robot</th><th>Eslabón</th><th>θ</th><th>d</th><th>a</th><th>α</th></tr>
+<tr><td rowspan="2">Planar 2R</td><td>1</td><td>θ<sub>1</sub></td><td>0</td><td>L<sub>1</sub></td><td>0</td></tr>
+<tr><td>2</td><td>θ<sub>2</sub></td><td>0</td><td>L<sub>2</sub></td><td>0</td></tr>
+<tr><td rowspan="3">SCARA (RRP)</td><td>1</td><td>θ<sub>1</sub></td><td>d<sub>1</sub></td><td>L<sub>1</sub></td><td>0</td></tr>
+<tr><td>2</td><td>θ<sub>2</sub></td><td>0</td><td>L<sub>2</sub></td><td>180°</td></tr>
+<tr><td>3</td><td>0</td><td>d<sub>3</sub></td><td>0</td><td>0</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Transformación Denavit-Hartenberg paso a paso"><g opacity=".4"><line x1="60" y1="130" x2="105" y2="130" stroke="#64748b" stroke-width="3"/><line x1="60" y1="130" x2="60" y2="85" stroke="#64748b" stroke-width="3"/><text x="113" y="134" font-size="11" fill="#1e293b" text-anchor="middle">x₀</text><text x="60" y="79" font-size="11" fill="#1e293b" text-anchor="middle">y₀</text></g><g><animateTransform attributeName="transform" type="rotate" values="0.00 60 130;-40.00 60 130;-40.00 60 130;-40.00 60 130;0.00 60 130" keyTimes="0;.3;.5;.8;1" dur="7s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;100 0;100 0;0 0" keyTimes="0;.3;.5;.8;1" dur="7s" repeatCount="indefinite"/><line x1="60" y1="130" x2="105" y2="130" stroke="#dc2626" stroke-width="3"/><line x1="60" y1="130" x2="60" y2="85" stroke="#16a34a" stroke-width="3"/><text x="113" y="134" font-size="11" fill="#1e293b" text-anchor="middle">x₁</text><text x="60" y="79" font-size="11" fill="#1e293b" text-anchor="middle">y₁</text></g><line x1="60" y1="130" x2="160" y2="130" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/><text x="115" y="122" font-size="11" fill="#1e293b" text-anchor="middle">a</text></g><text x="95" y="145" font-size="11" fill="#1e293b" text-anchor="middle">θ</text><path d="M95 130 A35 35 0 0 0 87 108" fill="none" stroke="#64748b"/></svg><figcaption>Animación: primero se gira θ alrededor de z y después se traslada a lo largo del nuevo eje x. Así se pasa del sistema {0} al {1}.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> eslabón con θ = 90°, d = 0, a = 30 cm, α = 0°. Sustituyendo en A<sub>i</sub>: A<sub>1</sub> = [0 −1 0 0; 1 0 0 30; 0 0 1 0; 0 0 0 1]. El sistema {1} queda girado 90° y su origen está en (0, 30, 0).</div>`},
+{titulo:"2.4 Modelo cinemático directo",contenido:`
+<p>El modelo cinemático directo calcula la posición y orientación del efector final a partir de los valores de las articulaciones q = (q<sub>1</sub>, …, q<sub>n</sub>).</p>
+<div class="formula">Articulaciones (θ, d) → <strong>Cinemática directa</strong> → Posición y orientación (x, y, z, ángulos)</div>
+<p>Se obtiene multiplicando las matrices D-H de todos los eslabones:</p>
+<div class="formula"><sup>0</sup>T<sub>n</sub> = A<sub>1</sub>·A<sub>2</sub>·…·A<sub>n</sub> = [ n o a p ; 0 0 0 1 ]</div>
+<p>Las columnas n, o, a son la orientación de la herramienta (normal, orientación, aproximación) y p es su posición.</p>
+<h3>Ejemplo: robot planar 2R</h3>
+<div class="formula">x = L<sub>1</sub>·cosθ<sub>1</sub> + L<sub>2</sub>·cos(θ<sub>1</sub>+θ<sub>2</sub>)<br>y = L<sub>1</sub>·senθ<sub>1</sub> + L<sub>2</sub>·sen(θ<sub>1</sub>+θ<sub>2</sub>)<br>φ = θ<sub>1</sub> + θ<sub>2</sub></div>
+<div class="tabla-wrap"><table><tr><th>θ<sub>1</sub></th><th>θ<sub>2</sub></th><th>x (cm)</th><th>y (cm)</th><th>φ</th></tr>
+<tr><td>0°</td><td>0°</td><td>50.0</td><td>0.0</td><td>0°</td></tr>
+<tr><td>0°</td><td>90°</td><td>30.0</td><td>20.0</td><td>90°</td></tr>
+<tr><td>30°</td><td>45°</td><td>31.2</td><td>34.3</td><td>75°</td></tr>
+<tr><td>90°</td><td>0°</td><td>0.0</td><td>50.0</td><td>90°</td></tr></table></div>
+<p>Datos: L<sub>1</sub> = 30 cm, L<sub>2</sub> = 20 cm.</p>
+<div class="card-info"><strong>Característica:</strong> el modelo directo siempre tiene una única solución. Es el que usa el controlador para saber dónde está la herramienta a partir de los encoders.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Brazo pasando por las configuraciones de la tabla"><line x1="20" y1="140" x2="290" y2="140" stroke="#cbd5e1"/><rect x="132" y="140" width="36" height="10" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 150 140;0.00 150 140;0.00 150 140;0.00 150 140;-30.00 150 140;-30.00 150 140;-90.00 150 140;-90.00 150 140;0.00 150 140" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="12s" repeatCount="indefinite"/><line x1="150" y1="140" x2="210" y2="140" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 210 140;0.00 210 140;-90.00 210 140;-90.00 210 140;-45.00 210 140;-45.00 210 140;0.00 210 140;0.00 210 140;0.00 210 140" keyTimes="0.000;0.125;0.250;0.375;0.500;0.625;0.750;0.875;1.000" dur="12s" repeatCount="indefinite"/><line x1="210" y1="140" x2="250" y2="140" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="140" r="6" fill="#f59e0b"/></g><circle cx="210" cy="140" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></g><circle cx="150" cy="140" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></svg><figcaption>Animación: el brazo recorre las cuatro filas de la tabla: (0°, 0°), (0°, 90°), (30°, 45°) y (90°, 0°).</figcaption></figure>`},
+{titulo:"2.5 Modelo cinemático inverso",contenido:`
+<p>El modelo cinemático inverso calcula los valores de las articulaciones necesarios para llevar el efector a una posición y orientación deseadas. Es el problema que el robot resuelve cada vez que le pedimos ir a un punto.</p>
+<div class="tabla-wrap"><table><tr><th>Directo</th><th>Inverso</th></tr>
+<tr><td>Articulaciones → posición</td><td>Posición → articulaciones</td></tr>
+<tr><td>Siempre una solución</td><td>Varias, una o ninguna solución</td></tr>
+<tr><td>Ecuaciones directas</td><td>Ecuaciones no lineales</td></tr></table></div>
+<h3>Métodos de solución</h3>
+<ul><li><strong>Geométrico:</strong> con trigonometría sobre el dibujo del robot; útil con pocos GDL.</li><li><strong>Algebraico:</strong> despejando de las matrices homogéneas.</li><li><strong>Desacoplo cinemático:</strong> en robots de 6 GDL con muñeca esférica se resuelve primero la posición de la muñeca (ejes 1–3) y luego la orientación (ejes 4–6).</li><li><strong>Numérico:</strong> métodos iterativos como Newton-Raphson cuando no hay solución cerrada.</li></ul>
+<h3>Solución del robot planar 2R</h3>
+<div class="formula">cosθ<sub>2</sub> = (x² + y² − L<sub>1</sub>² − L<sub>2</sub>²) / (2·L<sub>1</sub>·L<sub>2</sub>)<br>θ<sub>2</sub> = atan2(±√(1 − cos²θ<sub>2</sub>), cosθ<sub>2</sub>)<br>θ<sub>1</sub> = atan2(y, x) − atan2(L<sub>2</sub>·senθ<sub>2</sub>, L<sub>1</sub> + L<sub>2</sub>·cosθ<sub>2</sub>)</div>
+<div class="card-info"><strong>Ejemplo:</strong> L<sub>1</sub> = 30, L<sub>2</sub> = 20, punto (30, 20).<br>cosθ<sub>2</sub> = (900 + 400 − 900 − 400) / 1200 = 0 → θ<sub>2</sub> = ±90°.<br>Solución 1: θ<sub>2</sub> = 90°, θ<sub>1</sub> = 33.69° − 33.69° = <strong>0°</strong>.<br>Solución 2: θ<sub>2</sub> = −90°, θ<sub>1</sub> = 33.69° + 33.69° = <strong>67.38°</strong>.<br>Las dos son correctas: una es «codo arriba» y la otra «codo abajo».</div>
+<p>Si |cosθ<sub>2</sub>| &gt; 1, el punto está fuera del espacio de trabajo y no hay solución.</p><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Dos soluciones de cinemática inversa para el mismo punto"><line x1="20" y1="140" x2="290" y2="140" stroke="#cbd5e1"/><circle cx="210" cy="100" r="11" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 2"/><text x="232" y="92" font-size="11" fill="#dc2626" text-anchor="middle">P(30, 20)</text><rect x="132" y="140" width="36" height="10" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 150 140;0.00 150 140;-67.38 150 140;-67.38 150 140;0.00 150 140" keyTimes="0.000;0.250;0.500;0.750;1.000" dur="7s" repeatCount="indefinite"/><line x1="150" y1="140" x2="210" y2="140" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/><g><animateTransform attributeName="transform" type="rotate" values="-90.00 210 140;-90.00 210 140;90.00 210 140;90.00 210 140;-90.00 210 140" keyTimes="0.000;0.250;0.500;0.750;1.000" dur="7s" repeatCount="indefinite"/><line x1="210" y1="140" x2="250" y2="140" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="140" r="6" fill="#f59e0b"/></g><circle cx="210" cy="140" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></g><circle cx="150" cy="140" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></svg><figcaption>Animación del ejemplo: el brazo alcanza el mismo punto P con dos posturas distintas: codo abajo (0°, 90°) y codo arriba (67.38°, −90°).</figcaption></figure>`},
+{titulo:"2.6 Modelo cinemático de velocidad",contenido:`
+<p>El modelo de velocidad relaciona la velocidad de las articulaciones q̇ con la velocidad lineal v y angular ω del efector final. La matriz que las relaciona es el <strong>Jacobiano</strong> J(q).</p>
+<div class="formula">[ v ; ω ] = J(q) · q̇</div>
+<h3>Jacobiano geométrico</h3>
+<div class="tabla-wrap"><table><tr><th>Articulación i</th><th>Parte lineal J<sub>v</sub></th><th>Parte angular J<sub>ω</sub></th></tr>
+<tr><td>Rotacional</td><td>z<sub>i−1</sub> × (p<sub>n</sub> − p<sub>i−1</sub>)</td><td>z<sub>i−1</sub></td></tr>
+<tr><td>Prismática</td><td>z<sub>i−1</sub></td><td>0</td></tr></table></div>
+<p>El <strong>Jacobiano analítico</strong> se obtiene derivando las ecuaciones de la cinemática directa respecto a cada articulación.</p>
+<h3>Ejemplo: robot planar 2R</h3>
+<div class="formula">J = [ −L<sub>1</sub>s<sub>1</sub> − L<sub>2</sub>s<sub>12</sub> &nbsp;&nbsp; −L<sub>2</sub>s<sub>12</sub> ; L<sub>1</sub>c<sub>1</sub> + L<sub>2</sub>c<sub>12</sub> &nbsp;&nbsp; L<sub>2</sub>c<sub>12</sub> ] &nbsp;&nbsp; det(J) = L<sub>1</sub>·L<sub>2</sub>·senθ<sub>2</sub></div>
+<div class="card-info"><strong>Ejemplo:</strong> θ<sub>1</sub> = 0°, θ<sub>2</sub> = 90°, L<sub>1</sub> = 30, L<sub>2</sub> = 20, q̇ = (1, 0) rad/s.<br>J = [−20 −20; 30 0] → v = J·q̇ = <strong>(−20, 30) cm/s</strong>.</div>
+<h3>Singularidades</h3>
+<p>Son configuraciones donde det(J) = 0 y el robot pierde la capacidad de moverse en alguna dirección. En el 2R ocurren con θ<sub>2</sub> = 0° (brazo estirado) o 180° (brazo doblado).</p>
+<div class="tabla-wrap"><table><tr><th>Tipo</th><th>Dónde ocurre</th></tr>
+<tr><td>De frontera</td><td>En el borde del espacio de trabajo (brazo estirado)</td></tr>
+<tr><td>Interior</td><td>Dentro del espacio, cuando dos ejes se alinean (por ejemplo, ejes 4 y 6 de la muñeca)</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Brazo girando solo la primera articulación"><line x1="20" y1="140" x2="290" y2="140" stroke="#cbd5e1"/><path d="M210 100 A72.1 72.1 0 0 0 145.4 68" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/><rect x="132" y="140" width="36" height="10" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 150 140;-60.00 150 140;0.00 150 140" keyTimes="0.000;0.500;1.000" dur="5s" repeatCount="indefinite"/><line x1="150" y1="140" x2="210" y2="140" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/><g><animateTransform attributeName="transform" type="rotate" values="-90.00 210 140;-90.00 210 140;-90.00 210 140" keyTimes="0.000;0.500;1.000" dur="5s" repeatCount="indefinite"/><line x1="210" y1="140" x2="250" y2="140" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="140" r="6" fill="#f59e0b"/></g><circle cx="210" cy="140" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></g><circle cx="150" cy="140" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></svg><figcaption>Animación: solo gira θ1 (q̇ = (1, 0) rad/s). La herramienta recorre un arco y su velocidad inicial es v = J·q̇ = (−20, 30) cm/s.</figcaption></figure>`},
+{titulo:"2.7 Modelo cinemático de velocidad inverso",contenido:`
+<p>El modelo inverso de velocidad calcula qué velocidad debe tener cada articulación para que el efector se mueva con una velocidad deseada. Se usa en movimientos lineales y en el control con joystick en coordenadas cartesianas.</p>
+<div class="formula">q̇ = J<sup>−1</sup>(q) · v</div>
+<div class="card-info"><strong>Ejemplo (continuación del 2.6):</strong> se quiere v = (0, 10) cm/s.<br>det(J) = (−20)(0) − (−20)(30) = 600<br>J<sup>−1</sup> = (1/600)·[0 20; −30 −20]<br>q̇ = (1/600)·(200, −200) = <strong>(0.333, −0.333) rad/s</strong></div>
+<h3>Casos especiales</h3>
+<div class="tabla-wrap"><table><tr><th>Caso</th><th>Solución</th></tr>
+<tr><td>J cuadrada y no singular</td><td>Inversa J<sup>−1</sup></td></tr>
+<tr><td>Robot redundante (más de 6 GDL)</td><td>Pseudoinversa J<sup>+</sup> = J<sup>T</sup>(J·J<sup>T</sup>)<sup>−1</sup></td></tr>
+<tr><td>Cerca de una singularidad</td><td>Inversa amortiguada: J<sup>T</sup>(J·J<sup>T</sup> + λ²I)<sup>−1</sup></td></tr></table></div>
+<div class="card-info"><strong>¿Por qué son peligrosas las singularidades?</strong> Como det(J) se acerca a cero, J<sup>−1</sup> tiene valores enormes: una velocidad pequeña en la herramienta exige velocidades muy altas en las articulaciones. Por eso los controladores industriales detienen el robot o avisan al acercarse a una singularidad.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Herramienta moviéndose en línea recta"><line x1="20" y1="140" x2="290" y2="140" stroke="#cbd5e1"/><line x1="210" y1="130" x2="210" y2="70" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/><rect x="132" y="140" width="36" height="10" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="-48.12 150 140;-56.20 150 140;-62.72 150 140;-67.38 150 140;-70.01 150 140;-70.37 150 140;-67.76 150 140;-70.37 150 140;-70.01 150 140;-67.38 150 140;-62.72 150 140;-56.20 150 140;-48.12 150 140" keyTimes="0.000;0.083;0.167;0.250;0.333;0.417;0.500;0.583;0.667;0.750;0.833;0.917;1.000" dur="7s" repeatCount="indefinite"/><line x1="150" y1="140" x2="210" y2="140" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/><g><animateTransform attributeName="transform" type="rotate" values="108.21 210 140;104.48 210 140;98.39 210 140;90.00 210 140;79.19 210 140;65.38 210 140;46.57 210 140;65.38 210 140;79.19 210 140;90.00 210 140;98.39 210 140;104.48 210 140;108.21 210 140" keyTimes="0.000;0.083;0.167;0.250;0.333;0.417;0.500;0.583;0.667;0.750;0.833;0.917;1.000" dur="7s" repeatCount="indefinite"/><line x1="210" y1="140" x2="250" y2="140" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="140" r="6" fill="#f59e0b"/></g><circle cx="210" cy="140" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></g><circle cx="150" cy="140" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></svg><figcaption>Animación: para que la herramienta suba en línea recta (línea roja), las dos articulaciones cambian de velocidad continuamente según q̇ = J<sup>−1</sup>·v.</figcaption></figure>`},
+{titulo:"2.8 Planificación de trayectorias",contenido:`
+<p>Planificar una trayectoria es definir cómo se mueve el robot de un punto a otro en el tiempo: posición, velocidad y aceleración en cada instante, de forma suave y dentro de los límites de los motores.</p>
+<div class="tabla-wrap"><table><tr><th>Espacio articular</th><th>Espacio cartesiano</th></tr>
+<tr><td>Se interpola cada articulación</td><td>Se interpola la posición de la herramienta</td></tr>
+<tr><td>Rápido, sin singularidades</td><td>Requiere cinemática inversa en cada punto</td></tr>
+<tr><td>Camino de la herramienta no recto</td><td>Camino recto o circular controlado</td></tr>
+<tr><td>MoveJ / PTP</td><td>MoveL / LIN, MoveC / CIRC</td></tr></table></div>
+<h3>Polinomio cúbico</h3>
+<div class="formula">q(t) = a<sub>0</sub> + a<sub>1</sub>t + a<sub>2</sub>t² + a<sub>3</sub>t³<br>a<sub>0</sub> = q<sub>0</sub>, a<sub>1</sub> = 0, a<sub>2</sub> = 3(q<sub>f</sub> − q<sub>0</sub>)/t<sub>f</sub>², a<sub>3</sub> = −2(q<sub>f</sub> − q<sub>0</sub>)/t<sub>f</sub>³</div>
+<div class="card-info"><strong>Ejemplo:</strong> de 0° a 90° en 3 s, empezando y terminando en reposo: a<sub>2</sub> = 30, a<sub>3</sub> = −6.67. A la mitad, q(1.5) = 30·2.25 − 6.67·3.375 = <strong>45°</strong>.</div>
+<h3>Perfil trapezoidal de velocidad</h3>
+${fig(`<svg viewBox="0 0 300 190" role="img" aria-label="Perfil trapezoidal de velocidad">
+<line x1="30" y1="165" x2="285" y2="165" stroke="#64748b" stroke-width="2"/><line x1="30" y1="165" x2="30" y2="20" stroke="#64748b" stroke-width="2"/>${T(290,180,"t")}${T(22,20,"v")}
+<polyline points="30,165 90,55 210,55 270,165" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>
+<circle r="7" fill="#f59e0b"><animateMotion path="M30 165 L90 55 L210 55 L270 165" dur="4s" repeatCount="indefinite"/></circle>
+${T(60,130,"Acelera",11)}${T(150,45,"Velocidad constante",11)}${T(240,130,"Frena",11)}</svg>`,"Animación: el robot acelera, se mueve a velocidad constante y frena.")}
+<div class="tabla-wrap"><table><tr><th>Método</th><th>Ventaja</th><th>Desventaja</th></tr>
+<tr><td>Cúbico</td><td>Posición y velocidad continuas</td><td>Saltos de aceleración</td></tr>
+<tr><td>Quíntico (5° grado)</td><td>Aceleración continua, movimiento suave</td><td>Más cálculos</td></tr>
+<tr><td>Trapezoidal</td><td>Fácil y muy usado en la industria</td><td>Tirón (jerk) en los cambios</td></tr>
+<tr><td>Curva S</td><td>Limita el jerk, menos vibración</td><td>Algo más lento</td></tr>
+<tr><td>Splines</td><td>Pasa suavemente por muchos puntos</td><td>Más complejo</td></tr></table></div>`},
+{titulo:"2.9 Programación de funciones especiales de sistema robótico industrial",contenido:`
+<p>Además de los movimientos básicos, los robots industriales tienen funciones especiales que facilitan programar tareas reales.</p>
+<div class="tabla-wrap"><table><tr><th>Función</th><th>Para qué sirve</th></tr>
+<tr><td>Definición de herramienta (TCP)</td><td>Indicar al robot dónde está la punta de la herramienta; se calibra tocando un mismo punto desde 4 orientaciones distintas</td></tr>
+<tr><td>Sistema de usuario / objeto de trabajo</td><td>Programar respecto a una mesa; si la mesa se mueve, solo se recalibra ese sistema</td></tr>
+<tr><td>Desplazamientos (offsets)</td><td>Mover respecto a un punto sin grabar puntos nuevos</td></tr>
+<tr><td>Interpolación circular</td><td>Arcos y círculos con MoveC / CIRC</td></tr>
+<tr><td>Ciclos y condiciones</td><td>FOR, WHILE, IF para repetir y decidir</td></tr>
+<tr><td>Subrutinas</td><td>Dividir el programa en partes reutilizables</td></tr>
+<tr><td>Entradas y salidas digitales</td><td>Comunicarse con sensores, pinzas y PLC</td></tr>
+<tr><td>Zonas de interferencia</td><td>Áreas donde el robot no debe entrar o debe esperar a otro robot</td></tr>
+<tr><td>Registros y variables</td><td>Guardar contadores, posiciones y datos de producción</td></tr></table></div>
+<h3>Ejemplo: paletizado de 3 × 4 piezas (RAPID)</h3>
+<div class="formula">FOR i FROM 0 TO 2 DO<br>&nbsp;&nbsp;FOR j FROM 0 TO 3 DO<br>&nbsp;&nbsp;&nbsp;&nbsp;MoveJ tomar, v1000, z10, tool1;<br>&nbsp;&nbsp;&nbsp;&nbsp;WaitDI di_pieza, 1;<br>&nbsp;&nbsp;&nbsp;&nbsp;SetDO do_pinza, 1;<br>&nbsp;&nbsp;&nbsp;&nbsp;MoveL Offs(p_tarima, i*100, j*80, 50), v500, z10, tool1;<br>&nbsp;&nbsp;&nbsp;&nbsp;MoveL Offs(p_tarima, i*100, j*80, 0), v100, fine, tool1;<br>&nbsp;&nbsp;&nbsp;&nbsp;SetDO do_pinza, 0;<br>&nbsp;&nbsp;ENDFOR<br>ENDFOR</div>
+<p>Con un solo punto grabado (p_tarima) el robot calcula las 12 posiciones: cada pieza se separa 100 mm en x y 80 mm en y.</p>
+<div class="tabla-wrap"><table><tr><th>Concepto</th><th>ABB (RAPID)</th><th>KUKA (KRL)</th><th>FANUC (TP)</th></tr>
+<tr><td>Movimiento articular</td><td>MoveJ</td><td>PTP</td><td>J P[1]</td></tr>
+<tr><td>Movimiento lineal</td><td>MoveL</td><td>LIN</td><td>L P[1]</td></tr>
+<tr><td>Movimiento circular</td><td>MoveC</td><td>CIRC</td><td>C P[1] P[2]</td></tr>
+<tr><td>Activar salida</td><td>SetDO</td><td>$OUT[1]=TRUE</td><td>DO[1]=ON</td></tr>
+<tr><td>Esperar entrada</td><td>WaitDI</td><td>WAIT FOR $IN[1]</td><td>WAIT DI[1]=ON</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 155" role="img" aria-label="Llenado de una tarima pieza por pieza"><rect x="110" y="30" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="152" y="30" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="194" y="30" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="236" y="30" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="110" y="64" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="152" y="64" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="194" y="64" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="236" y="64" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="110" y="98" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="152" y="98" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="194" y="98" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="236" y="98" width="36" height="28" fill="none" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="110" y="30" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.071;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="152" y="30" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.143;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="194" y="30" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.214;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="236" y="30" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.286;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="110" y="64" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.357;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="152" y="64" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.429;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="194" y="64" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.500;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="236" y="64" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.571;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="110" y="98" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.643;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="152" y="98" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.714;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="194" y="98" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.786;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="236" y="98" width="36" height="28" rx="2" fill="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.857;.96" dur="13s" repeatCount="indefinite" calcMode="discrete"/></rect><rect x="20" y="60" width="50" height="40" fill="#94a3b8"/><text x="45" y="115" font-size="11" fill="#1e293b" text-anchor="middle">Entrada</text><text x="190" y="145" font-size="11" fill="#1e293b" text-anchor="middle">Tarima 3 × 4 con Offs(p_tarima, i·100, j·80, 0)</text></svg><figcaption>Animación del programa de paletizado: los dos ciclos FOR colocan las 12 piezas en orden.</figcaption></figure>`},
+
+{titulo:"Recursos multimedia de la Unidad 2",contenido:`
+<p>La cinemática estudia el movimiento sin considerar las fuerzas que lo producen. En la animación se observa un brazo planar de 2 GDL: al cambiar θ1 y θ2 cambia la posición del efector final, que es justo lo que calcula la cinemática directa.</p>
+${fig(`<svg viewBox="0 0 320 175" role="img" aria-label="Brazo robótico de dos eslabones moviéndose">
+<line x1="40" y1="150" x2="300" y2="150" stroke="#94a3b8" stroke-width="1.5"/><line x1="150" y1="165" x2="150" y2="10" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+${T(300,145,"x")}${T(158,14,"y")}<rect x="132" y="150" width="36" height="12" fill="#334155"/>
+<g><animateTransform attributeName="transform" type="rotate" values="-15 150 150;-75 150 150;-15 150 150" dur="4s" repeatCount="indefinite"/>
+<line x1="150" y1="150" x2="220" y2="150" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>${T(185,140,"L1")}
+<g><animateTransform attributeName="transform" type="rotate" values="10 220 150;70 220 150;10 220 150" dur="4s" repeatCount="indefinite"/>
+<line x1="220" y1="150" x2="270" y2="150" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>${T(245,140,"L2")}<circle cx="270" cy="150" r="6" fill="#f59e0b"/></g>
+<circle cx="220" cy="150" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></g>
+<circle cx="150" cy="150" r="8" fill="#fff" stroke="#1e3a8a" stroke-width="3"/></svg>`,"Animación: brazo de 2 GDL. Las articulaciones giran θ1 y θ2 y el punto naranja es el efector final.")}
+<h3>Ejemplo resuelto</h3>
+<div class="card-info"><strong>Datos:</strong> L1 = 30 cm, L2 = 20 cm, θ1 = 30°, θ2 = 45°.<br>x = 30·cos30° + 20·cos75° = 25.98 + 5.18 = <strong>31.16 cm</strong><br>y = 30·sen30° + 20·sen75° = 15.00 + 19.32 = <strong>34.32 cm</strong></div>
+<h3>Videos recomendados</h3>
+${links([["Video","Matrices de rotación explicadas",yt("matrices de rotacion robotica explicacion")],["Video","Matriz de transformación homogénea",yt("matriz de transformacion homogenea robotica")],["Video","Parámetros Denavit–Hartenberg paso a paso",yt("parametros denavit hartenberg ejemplo paso a paso")],["Video","Cinemática inversa de un brazo de 2 GDL",yt("cinematica inversa robot 2 gdl ejemplo")],["Video","Jacobiano y singularidades",yt("jacobiano robot singularidades explicacion")]])}
+<h3>Páginas de consulta</h3>
+${links([["Página","Matriz de rotación (Wikipedia)",wiki("Matriz_de_rotación")],["Página","Ángulos de Euler (Wikipedia)",wiki("Ángulos_de_Euler")],["Página","Cuaternión (Wikipedia)",wiki("Cuaternión")],["Página","Cinemática inversa (Wikipedia)",wiki("Cinemática_inversa")],["Página","Matriz jacobiana (Wikipedia)",wiki("Matriz_jacobiana")]])}`}
+]},
+{unidad:"Unidad 3: Dinámica de Robots",subtemas:[
+{titulo:"3.1 Importancia de la dinámica del manipulador",contenido:`
+<p>La cinemática dice <em>cómo</em> se mueve el robot; la dinámica explica <em>qué fuerzas y pares</em> se necesitan para producir ese movimiento. Considera las masas, inercias, gravedad, fricción y cargas.</p>
+<div class="formula">τ = M(q)·q̈ + C(q, q̇)·q̇ + G(q) + F(q̇)</div>
+<div class="tabla-wrap"><table><tr><th>Término</th><th>Significado</th></tr>
+<tr><td>M(q)</td><td>Matriz de inercia: simétrica y definida positiva</td></tr>
+<tr><td>C(q, q̇)·q̇</td><td>Fuerzas centrífugas y de Coriolis</td></tr>
+<tr><td>G(q)</td><td>Pares debidos a la gravedad</td></tr>
+<tr><td>F(q̇)</td><td>Fricción viscosa y seca</td></tr></table></div>
+<div class="tabla-wrap"><table><tr><th>Dinámica directa</th><th>Dinámica inversa</th></tr>
+<tr><td>Dados los pares, calcula el movimiento</td><td>Dado el movimiento, calcula los pares</td></tr>
+<tr><td>Se usa en simulación</td><td>Se usa en control y diseño</td></tr></table></div>
+<h3>Aplicaciones</h3>
+<ul><li><strong>Diseño:</strong> elegir motores, reductores y la estructura según los pares necesarios.</li><li><strong>Simulación:</strong> probar el robot en la computadora antes de construirlo.</li><li><strong>Control:</strong> controladores como el de par calculado compensan la dinámica para seguir trayectorias rápidas con precisión.</li><li><strong>Planificación:</strong> generar trayectorias que no superen el par máximo de los motores.</li><li><strong>Seguridad:</strong> detectar colisiones comparando el par esperado con el medido; así funcionan muchos robots colaborativos.</li></ul><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Brazo levantando una carga y par necesario"><rect x="20" y="100" width="40" height="40" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="0.00 40 100;-80.00 40 100;0.00 40 100" keyTimes="0;.5;1" dur="5s" repeatCount="indefinite"/><line x1="40" y1="100" x2="150" y2="100" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/><rect x="145" y="90" width="22" height="22" fill="#f59e0b"/></g><circle cx="40" cy="100" r="7" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><rect x="240" y="40" width="30" height="100" fill="none" stroke="#94a3b8"/><rect x="240" y="40" width="30" height="100" fill="#dc2626"><animate attributeName="height" values="100;15;100" keyTimes="0;.5;1" dur="5s" repeatCount="indefinite"/><animate attributeName="y" values="40;125;40" keyTimes="0;.5;1" dur="5s" repeatCount="indefinite"/></rect><text x="255" y="155" font-size="11" fill="#1e293b" text-anchor="middle">Par por gravedad</text></svg><figcaption>Animación: el par que exige la gravedad es máximo con el brazo horizontal y casi cero con el brazo vertical.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> dimensionar el motor del hombro. Brazo de 5 kg con su centro de masa a 0.6 m y una carga de 2 kg a 1.0 m. En posición horizontal: τ = (5·0.6 + 2·1.0)·9.81 = <strong>49.05 N·m</strong>. Con un factor de seguridad de 1.5 para acelerar, se elige un motor con reductor de al menos <strong>73.6 N·m</strong>.</div><h3>Video: simulación dinámica de un manipulador de 3 GDL en Python</h3>${videoLocal("videos/dinamica-3gdl-simulacion.mp4","Implementación en Google Colab del modelo dinámico de 3 GDL (matriz de inercia, Coriolis/centrífuga, gravedad y fricción) y respuesta articular q1, q2 y q3.")}`},
+{titulo:"3.2 Ecuaciones de Euler-Lagrange",contenido:`
+<p>La formulación de Euler-Lagrange obtiene el modelo dinámico a partir de la <strong>energía</strong> del robot. Es sistemática y da ecuaciones cerradas y claras.</p>
+<h3>Energía cinética</h3>
+<p>Cada eslabón tiene energía por su traslación y por su rotación:</p>
+<div class="formula">K<sub>i</sub> = ½·m<sub>i</sub>·v<sub>ci</sub><sup>T</sup>v<sub>ci</sub> + ½·ω<sub>i</sub><sup>T</sup>I<sub>i</sub>ω<sub>i</sub> &nbsp;&nbsp;&nbsp; K = ½·q̇<sup>T</sup>·M(q)·q̇</div>
+<h3>Energía potencial</h3>
+<div class="formula">U<sub>i</sub> = m<sub>i</sub>·g·h<sub>ci</sub> &nbsp;&nbsp;&nbsp; U = Σ U<sub>i</sub></div>
+<p>h<sub>ci</sub> es la altura del centro de masa del eslabón.</p>
+<h3>Ecuaciones de movimiento</h3>
+<div class="formula">L = K − U &nbsp;&nbsp;&nbsp; τ<sub>i</sub> = d/dt(∂L/∂q̇<sub>i</sub>) − ∂L/∂q<sub>i</sub></div>
+<div class="card-info"><strong>Ejemplo: un eslabón de 1 GDL.</strong> Masa m concentrada a una distancia l<sub>c</sub>, ángulo θ medido desde la horizontal.<br>K = ½·m·l<sub>c</sub>²·θ̇², &nbsp; U = m·g·l<sub>c</sub>·senθ<br>τ = m·l<sub>c</sub>²·θ̈ + m·g·l<sub>c</sub>·cosθ<br>Con m = 2 kg, l<sub>c</sub> = 0.5 m, θ = 0° y θ̈ = 2 rad/s²: τ = 2·0.25·2 + 2·9.81·0.5 = <strong>10.81 N·m</strong>.</div>
+<h3>Modelo del robot planar 2R</h3>
+<div class="formula">m<sub>11</sub> = m<sub>1</sub>l<sub>c1</sub>² + m<sub>2</sub>(L<sub>1</sub>² + l<sub>c2</sub>² + 2L<sub>1</sub>l<sub>c2</sub>c<sub>2</sub>) + I<sub>1</sub> + I<sub>2</sub><br>m<sub>12</sub> = m<sub>21</sub> = m<sub>2</sub>(l<sub>c2</sub>² + L<sub>1</sub>l<sub>c2</sub>c<sub>2</sub>) + I<sub>2</sub> &nbsp;&nbsp; m<sub>22</sub> = m<sub>2</sub>l<sub>c2</sub>² + I<sub>2</sub><br>h = −m<sub>2</sub>L<sub>1</sub>l<sub>c2</sub>s<sub>2</sub><br>τ<sub>1</sub> = m<sub>11</sub>θ̈<sub>1</sub> + m<sub>12</sub>θ̈<sub>2</sub> + h·θ̇<sub>2</sub>² + 2h·θ̇<sub>1</sub>θ̇<sub>2</sub> + g<sub>1</sub><br>τ<sub>2</sub> = m<sub>21</sub>θ̈<sub>1</sub> + m<sub>22</sub>θ̈<sub>2</sub> − h·θ̇<sub>1</sub>² + g<sub>2</sub><br>g<sub>1</sub> = (m<sub>1</sub>l<sub>c1</sub> + m<sub>2</sub>L<sub>1</sub>)g·c<sub>1</sub> + m<sub>2</sub>l<sub>c2</sub>g·c<sub>12</sub> &nbsp;&nbsp; g<sub>2</sub> = m<sub>2</sub>l<sub>c2</sub>g·c<sub>12</sub></div>
+<p>Los términos con θ̇² son centrífugos y los de θ̇<sub>1</sub>θ̇<sub>2</sub> son de Coriolis.</p><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 155" role="img" aria-label="Péndulo intercambiando energía cinética y potencial"><rect x="60" y="10" width="80" height="8" fill="#334155"/><g><animateTransform attributeName="transform" type="rotate" values="40 100 18;-40 100 18;40 100 18" keyTimes="0;.5;1" dur="3s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/><line x1="100" y1="18" x2="100" y2="118" stroke="#1e3a8a" stroke-width="5"/><circle cx="100" cy="124" r="12" fill="#f59e0b"/></g><rect x="200" y="40" width="28" height="90" fill="none" stroke="#94a3b8"/><rect x="245" y="40" width="28" height="90" fill="none" stroke="#94a3b8"/><rect x="200" y="40" width="28" height="90" fill="#2563eb"><animate attributeName="height" values="0;90;0;90;0" dur="3s" repeatCount="indefinite"/><animate attributeName="y" values="130;40;130;40;130" dur="3s" repeatCount="indefinite"/></rect><rect x="245" y="40" width="28" height="90" fill="#16a34a"><animate attributeName="height" values="90;0;90;0;90" dur="3s" repeatCount="indefinite"/><animate attributeName="y" values="40;130;40;130;40" dur="3s" repeatCount="indefinite"/></rect><text x="214" y="145" font-size="12" fill="#1e293b" text-anchor="middle">K</text><text x="259" y="145" font-size="12" fill="#1e293b" text-anchor="middle">U</text></svg><figcaption>Animación: en los extremos toda la energía es potencial (U) y abajo es cinética (K). El lagrangiano L = K − U describe este intercambio.</figcaption></figure>`},
+{titulo:"3.3 Formulación de Newton-Euler",contenido:`
+<p>La formulación de Newton-Euler aplica a cada eslabón la segunda ley de Newton (fuerzas) y la ecuación de Euler (momentos). Se calcula de forma <strong>recursiva</strong>, lo que la hace muy rápida.</p>
+<div class="formula">Newton: f = m·a<sub>c</sub> &nbsp;&nbsp;&nbsp; Euler: n = I·ω̇ + ω × (I·ω)</div>
+<h3>Sistema de coordenadas rotantes</h3>
+<p>Cuando un vector se observa desde un sistema que gira con velocidad ω, su derivada cambia:</p>
+<div class="formula">(dr/dt)<sub>fijo</sub> = (dr/dt)<sub>rotante</sub> + ω × r</div>
+<h3>Sistema de coordenadas en movimiento</h3>
+<p>Si el sistema además se traslada, la aceleración de un punto tiene varios términos:</p>
+<div class="formula">a = a<sub>O</sub> + ω̇ × r + ω × (ω × r) + 2ω × v<sub>rel</sub> + a<sub>rel</sub></div>
+<div class="tabla-wrap"><table><tr><th>Término</th><th>Nombre</th></tr>
+<tr><td>a<sub>O</sub></td><td>Aceleración del origen del sistema</td></tr>
+<tr><td>ω̇ × r</td><td>Aceleración tangencial</td></tr>
+<tr><td>ω × (ω × r)</td><td>Aceleración centrípeta</td></tr>
+<tr><td>2ω × v<sub>rel</sub></td><td>Aceleración de Coriolis</td></tr>
+<tr><td>a<sub>rel</sub></td><td>Aceleración relativa</td></tr></table></div>
+<h3>Cinemática de los elementos (recursión hacia adelante)</h3>
+<p>De la base al extremo se calculan velocidades y aceleraciones de cada eslabón. Para una articulación rotacional:</p>
+<div class="formula">ω<sub>i</sub> = ω<sub>i−1</sub> + z<sub>i−1</sub>·q̇<sub>i</sub><br>ω̇<sub>i</sub> = ω̇<sub>i−1</sub> + z<sub>i−1</sub>·q̈<sub>i</sub> + ω<sub>i−1</sub> × z<sub>i−1</sub>·q̇<sub>i</sub><br>a<sub>ci</sub> = a<sub>i−1</sub> + ω̇<sub>i</sub> × r<sub>ci</sub> + ω<sub>i</sub> × (ω<sub>i</sub> × r<sub>ci</sub>)</div>
+<h3>Ecuaciones de movimiento recursivas (recursión hacia atrás)</h3>
+<p>Del extremo a la base se calculan fuerzas y momentos que cada eslabón transmite al anterior:</p>
+<div class="formula">f<sub>i</sub> = f<sub>i+1</sub> + m<sub>i</sub>·a<sub>ci</sub> − m<sub>i</sub>·g<br>n<sub>i</sub> = n<sub>i+1</sub> + r<sub>i</sub> × f<sub>i+1</sub> + r<sub>ci</sub> × m<sub>i</sub>a<sub>ci</sub> + I<sub>i</sub>ω̇<sub>i</sub> + ω<sub>i</sub> × (I<sub>i</sub>ω<sub>i</sub>)<br>τ<sub>i</sub> = n<sub>i</sub><sup>T</sup>·z<sub>i−1</sub></div>
+<div class="tabla-wrap"><table><tr><th>Característica</th><th>Euler-Lagrange</th><th>Newton-Euler</th></tr>
+<tr><td>Base</td><td>Energía</td><td>Fuerzas y momentos</td></tr>
+<tr><td>Resultado</td><td>Ecuaciones cerradas</td><td>Algoritmo numérico</td></tr>
+<tr><td>Costo de cálculo</td><td>Crece muy rápido con n</td><td>Crece en proporción a n</td></tr>
+<tr><td>Uso típico</td><td>Análisis y diseño de control</td><td>Control en tiempo real</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 155" role="img" aria-label="Recursión hacia adelante y hacia atrás"><path d="M40 140 L110 80 L200 100 L260 50" fill="none" stroke="#1e3a8a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="140" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><circle cx="110" cy="80" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><circle cx="200" cy="100" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><circle r="7" fill="#2563eb"><animateMotion path="M40 140 L110 80 L200 100 L260 50" dur="3s" repeatCount="indefinite"/></circle><circle r="7" fill="#dc2626"><animateMotion path="M260 50 L200 100 L110 80 L40 140" dur="3s" repeatCount="indefinite"/></circle><text x="80" y="30" font-size="11" fill="#2563eb" text-anchor="start">Azul: ω, a (base → extremo)</text><text x="80" y="46" font-size="11" fill="#dc2626" text-anchor="start">Rojo: f, n (extremo → base)</text></svg><figcaption>Animación: primero se propagan velocidades y aceleraciones de la base al extremo; luego fuerzas y momentos del extremo a la base.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> un punto está a r = 0.5 m del eje de un eslabón que gira con ω = 2 rad/s constante. Su aceleración centrípeta es ω²·r = 4·0.5 = <strong>2 m/s²</strong>. Si además el punto se aleja del eje a 0.1 m/s (por una articulación prismática), aparece la aceleración de Coriolis 2·ω·v = 2·2·0.1 = <strong>0.4 m/s²</strong>.</div>`},
+{titulo:"3.4 Ecuaciones de movimiento generalizadas de D’Alembert",contenido:`
+<p>El principio de D’Alembert convierte un problema de dinámica en uno de equilibrio: si a las fuerzas aplicadas se les suma la <strong>fuerza de inercia</strong> (−m·a), el sistema está en equilibrio.</p>
+<div class="formula">Σ F − m·a = 0 &nbsp;&nbsp;&nbsp; Σ M − I·α = 0</div>
+<p>Las ecuaciones generalizadas de D’Alembert aplican este principio junto con el trabajo virtual a todo el robot. Separan con claridad los efectos de traslación y de rotación de cada eslabón, y su eficiencia de cálculo queda entre Euler-Lagrange y Newton-Euler.</p>
+<h3>Modelo dinámico simplificado</h3>
+<p>En la práctica se simplifica el modelo cuando algunos términos son pequeños:</p>
+<ul><li>A baja velocidad se desprecian los términos centrífugos y de Coriolis.</li><li>Con reductores grandes, cada articulación se puede controlar como un sistema independiente.</li><li>Solo se compensa la gravedad, que es el término más importante en reposo.</li></ul>
+<div class="formula">Con reductor: τ<sub>motor</sub> ≈ J<sub>ef</sub>·q̈<sub>m</sub> + B·q̇<sub>m</sub> &nbsp;&nbsp;&nbsp; J<sub>ef</sub> = J<sub>m</sub> + J<sub>carga</sub> / i²</div>
+<h3>Ejemplos</h3>
+<div class="card-info"><strong>Ejemplo 1: eje prismático vertical.</strong> Masa 10 kg subiendo con aceleración 2 m/s².<br>F − m·g − m·a = 0 → F = 10·(9.81 + 2) = <strong>118.1 N</strong>.</div>
+<div class="card-info"><strong>Ejemplo 2: efecto del reductor.</strong> J<sub>m</sub> = 0.0002 kg·m², J<sub>carga</sub> = 5 kg·m², i = 100.<br>J<sub>ef</sub> = 0.0002 + 5 / 10 000 = <strong>0.0007 kg·m²</strong>. El reductor hace que el motor «sienta» la carga 10 000 veces más ligera.</div>
+<div class="card-info"><strong>Ejemplo 3: eslabón en reposo.</strong> Brazo horizontal de 3 kg con su centro de masa a 0.4 m. Solo actúa la gravedad: τ = 3·9.81·0.4 = <strong>11.77 N·m</strong>.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Eje vertical con fuerzas de D'Alembert"><rect x="96" y="10" width="8" height="140" fill="#cbd5e1"/><g><animateTransform attributeName="transform" type="translate" values="0 30;0 -30;0 30" keyTimes="0.000;0.500;1.000" dur="4s" repeatCount="indefinite"/><rect x="80" y="65" width="40" height="30" rx="3" fill="#f59e0b"/><line x1="100" y1="65" x2="100" y2="35" stroke="#16a34a" stroke-width="3"/><polygon points="95,41 105,41 100,35" fill="#16a34a"/><line x1="100" y1="95" x2="100" y2="125" stroke="#dc2626" stroke-width="3"/><polygon points="95,119 105,119 100,125" fill="#dc2626"/><line x1="140" y1="80" x2="140" y2="55" stroke="#7c3aed" stroke-width="3"/><polygon points="135,61 145,61 140,55" fill="#7c3aed"/><text x="60" y="40" font-size="12" fill="#16a34a" text-anchor="middle">F</text><text x="60" y="125" font-size="12" fill="#dc2626" text-anchor="middle">m·g</text><text x="175" y="60" font-size="12" fill="#7c3aed" text-anchor="middle">−m·a</text></g></svg><figcaption>Animación: eje prismático vertical. Con la fuerza de inercia −m·a, el bloque se analiza como si estuviera en equilibrio: F − m·g − m·a = 0.</figcaption></figure>`},
+{titulo:"3.5 Masterización de sistema robótico industrial",contenido:`
+<p>La <strong>masterización</strong> (también llamada calibración de ceros o <em>mastering</em>) le indica al controlador cuál es la posición cero de cada eje. Relaciona el valor del encoder con el ángulo real de la articulación; sin ella el robot no sabe dónde está y sus posiciones serían incorrectas.</p>
+<h3>¿Cuándo hay que masterizar?</h3>
+<ul><li>Al instalar el robot por primera vez.</li><li>Después de cambiar un motor, un encoder o un reductor.</li><li>Después de un choque fuerte.</li><li>Si se agotó la batería que conserva los datos de los encoders.</li><li>Si los puntos programados ya no coinciden con la pieza.</li></ul>
+<h3>Métodos</h3>
+<div class="tabla-wrap"><table><tr><th>Método</th><th>Descripción</th></tr>
+<tr><td>Por marcas</td><td>Se alinean marcas o muescas grabadas en cada eje</td></tr>
+<tr><td>Con instrumento</td><td>Un comparador o sensor electrónico detecta la posición exacta</td></tr>
+<tr><td>Rápida</td><td>Usa datos guardados de una masterización previa</td></tr>
+<tr><td>De un solo eje</td><td>Solo el eje que se reparó</td></tr>
+<tr><td>Con accesorio</td><td>Se monta un dispositivo de referencia para mayor precisión</td></tr></table></div>
+<div class="tabla-wrap"><table><tr><th>Fabricante</th><th>Nombre del proceso</th></tr>
+<tr><td>FANUC</td><td>Mastering (Zero Position, Quick, Single Axis)</td></tr>
+<tr><td>KUKA</td><td>Masterización (Justage) con dispositivo EMD</td></tr>
+<tr><td>ABB</td><td>Calibración y actualización de contadores de revoluciones</td></tr></table></div>
+<h3>Procedimiento general</h3>
+<ul><li>Poner el robot en modo manual T1 y verificar el paro de emergencia.</li><li>Mover cada eje a su posición de referencia (marcas alineadas).</li><li>En la consola, entrar al menú de masterización o calibración.</li><li>Seleccionar los ejes y confirmar el cero.</li><li>Verificar moviendo el robot a un punto conocido.</li></ul>
+<div class="card-info"><strong>Importante:</strong> una masterización mal hecha desplaza todos los puntos del programa y puede provocar choques. Siempre se verifica con movimientos lentos antes de volver al modo automático.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 150" role="img" aria-label="Eje girando hasta alinear su marca de cero"><g><animateTransform attributeName="transform" type="rotate" values="140.00 100 80;0.00 100 80;0.00 100 80;140.00 100 80" keyTimes="0;.5;.85;1" dur="6s" repeatCount="indefinite"/><circle cx="100" cy="80" r="50" fill="#dbeafe" stroke="#1e3a8a" stroke-width="4"/><polygon points="94,28 106,28 100,40" fill="#1e3a8a"/><line x1="100" y1="80" x2="100" y2="45" stroke="#1e3a8a" stroke-width="3"/></g><polygon points="92,14 108,14 100,26" fill="#dc2626"/><text x="100" y="10" font-size="10" fill="#dc2626" text-anchor="middle">Marca fija</text><g opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.5;.55;.9" dur="6s" repeatCount="indefinite" /><text x="215" y="75" font-size="12" fill="#16a34a" text-anchor="middle">Marcas alineadas</text><text x="215" y="93" font-size="12" fill="#16a34a" text-anchor="middle">Cero guardado ✓</text></g></svg><figcaption>Animación: el eje se mueve en modo manual hasta que su marca coincide con la marca fija; en ese momento se guarda la posición cero.</figcaption></figure><div class="card-info"><strong>Ejemplo:</strong> después de un choque, el eje 2 quedó desfasado 0.5°. Si la herramienta está a 1.2 m de ese eje, el error en la punta es 1.2 · (0.5 · π/180) ≈ <strong>0.0105 m = 10.5 mm</strong>. Un error así basta para que la pinza no tome la pieza, por eso hay que volver a masterizar.</div>`},
+
+{titulo:"Recursos multimedia de la Unidad 3",contenido:`
+<p>El caso más sencillo de dinámica es un eslabón que gira bajo el efecto de la gravedad, como un péndulo. El actuador de la articulación debe compensar ese par gravitacional para mantener el brazo en una posición.</p>
+${fig(`<svg viewBox="0 0 300 190" role="img" aria-label="Eslabón oscilando como un péndulo por efecto de la gravedad">
+<rect x="110" y="8" width="80" height="10" fill="#334155"/><line x1="150" y1="20" x2="150" y2="140" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<g><animateTransform attributeName="transform" type="rotate" values="35 150 20;-35 150 20;35 150 20" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="2.4s" repeatCount="indefinite"/>
+<line x1="150" y1="20" x2="150" y2="120" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="128" r="14" fill="#f59e0b"/>
+<line x1="150" y1="142" x2="150" y2="162" stroke="#dc2626" stroke-width="3"/><polygon points="144,160 156,160 150,170" fill="#dc2626"/></g>
+<circle cx="150" cy="20" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="3"/>${T(150,186,"τ = m · g · L · sen θ")}</svg>`,"Animación: eslabón de longitud L y masa m. La flecha roja es el peso m·g.")}
+<h3>Ejemplo resuelto</h3>
+<div class="card-info"><strong>Datos:</strong> m = 2 kg, L = 0.5 m, θ = 30°, g = 9.81 m/s².<br>τ = 2 · 9.81 · 0.5 · sen30° = <strong>4.905 N·m</strong>. Ese es el par mínimo que debe dar el motor para sostener el eslabón inmóvil.</div>
+<div class="card-info"><strong>Aplicación:</strong> con el modelo dinámico se eligen los motores y reductores adecuados y se diseñan controladores como el control por par calculado.</div>
+<h3>Videos recomendados</h3>
+${links([["Video","Dinámica de robots: introducción",yt("dinamica de robots manipuladores introduccion")],["Video","Formulación de Lagrange para un péndulo",yt("lagrangiano pendulo simple ejemplo")],["Video","Lagrange–Euler en un brazo de 2 GDL",yt("modelo dinamico robot 2 gdl lagrange")],["Video","Algoritmo recursivo de Newton–Euler",yt("newton euler recursivo robotica")]])}
+<h3>Páginas de consulta</h3>
+${links([["Página","Mecánica lagrangiana (Wikipedia)",wiki("Mecánica_lagrangiana")],["Página","Momento de inercia (Wikipedia)",wiki("Momento_de_inercia")],["Página","Fuerza de Coriolis (Wikipedia)",wiki("Fuerza_de_Coriolis")],["Página","Par motor (Wikipedia)",wiki("Par_motor")]])}`}
+]},
+{unidad:"Unidad 4: Introducción al Control de Robots",subtemas:[
+{titulo:"4.1 Introducción",contenido:`
+<p>El control de robots se encarga de que el robot haga lo que se le ordena: que llegue a una posición, siga una trayectoria o aplique una fuerza, a pesar de cargas, fricción y perturbaciones. El controlador compara lo deseado con lo medido por los sensores y corrige continuamente.</p>
+${fig(`<svg viewBox="0 0 320 130" role="img" aria-label="Diagrama de bloques de un lazo cerrado de control">
+<circle cx="45" cy="45" r="12" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>${T(45,49,"Σ",12)}
+<rect x="75" y="28" width="70" height="34" rx="5" fill="#dbeafe" stroke="#1e3a8a"/>${T(110,49,"Controlador",10)}
+<rect x="160" y="28" width="60" height="34" rx="5" fill="#dbeafe" stroke="#1e3a8a"/>${T(190,49,"Actuador",10)}
+<rect x="235" y="28" width="60" height="34" rx="5" fill="#fef3c7" stroke="#b45309"/>${T(265,49,"Robot",10)}
+<rect x="160" y="85" width="60" height="30" rx="5" fill="#dcfce7" stroke="#16a34a"/>${T(190,104,"Sensor",10)}
+<path d="M5 45 H33 M57 45 H75 M145 45 H160 M220 45 H235 M295 45 H315 M305 45 V100 H220 M160 100 H45 V57" fill="none" stroke="#334155" stroke-width="2"/>
+<circle r="5" fill="#f59e0b"><animateMotion path="M5 45 H305 V100 H45 V57" dur="5s" repeatCount="indefinite"/></circle>${T(15,38,"q_d",10)}${T(312,38,"q",10)}${T(36,70,"−",12)}</svg>`,"Lazo cerrado: el sensor mide la salida q y el controlador corrige el error e = q<sub>d</sub> − q.")}
+<div class="tabla-wrap"><table><tr><th>Lazo abierto</th><th>Lazo cerrado</th></tr>
+<tr><td>No mide el resultado</td><td>Mide el resultado con sensores</td></tr>
+<tr><td>No corrige errores</td><td>Corrige errores y perturbaciones</td></tr>
+<tr><td>Ejemplo: motor paso a paso sin encoder</td><td>Ejemplo: servomotor con encoder</td></tr></table></div>
+<h3>Tipos de control en robótica</h3>
+<div class="tabla-wrap"><table><tr><th>Tipo</th><th>Variable controlada</th><th>Aplicación</th></tr>
+<tr><td>Posición</td><td>Ángulos o coordenadas</td><td>Pick and place, soldadura por puntos</td></tr>
+<tr><td>Velocidad</td><td>Rapidez de articulaciones o herramienta</td><td>Pintura, soldadura por arco, seguimiento</td></tr>
+<tr><td>Fuerza</td><td>Fuerza o par de contacto</td><td>Pulido, ensamble, robots colaborativos</td></tr>
+<tr><td>Híbrido / impedancia</td><td>Posición y fuerza a la vez</td><td>Tareas con contacto</td></tr></table></div>
+<div class="card-info"><strong>Espacio articular vs cartesiano:</strong> el control puede hacerse sobre cada articulación (lo más común en la industria) o directamente sobre la posición de la herramienta, usando la cinemática inversa y el Jacobiano.</div><div class="card-info"><strong>Ejemplo:</strong> se ordena al eje 1 ir a 90°. El encoder mide 85°, así que el error es 5° y el controlador aumenta el par hasta llegar. Si hubiera una carga extra que frenara el eje, el lazo cerrado lo detectaría y compensaría; en lazo abierto el robot quedaría en 85° sin saberlo.</div>`},
+{titulo:"4.2 Control de posición",contenido:`
+<p>El control de posición busca que cada articulación llegue y se mantenga en el ángulo deseado q<sub>d</sub>. El error es e = q<sub>d</sub> − q.</p>
+<h3>Control PID</h3>
+<div class="formula">u(t) = K<sub>p</sub>·e + K<sub>i</sub>·∫e dt + K<sub>d</sub>·de/dt</div>
+<div class="tabla-wrap"><table><tr><th>Al aumentar</th><th>Tiempo de respuesta</th><th>Sobreimpulso</th><th>Error en estado estable</th></tr>
+<tr><td>K<sub>p</sub> (proporcional)</td><td>Más rápido</td><td>Aumenta</td><td>Disminuye</td></tr>
+<tr><td>K<sub>i</sub> (integral)</td><td>Más rápido</td><td>Aumenta</td><td>Se elimina</td></tr>
+<tr><td>K<sub>d</sub> (derivativo)</td><td>Poco cambio</td><td>Disminuye</td><td>Poco cambio</td></tr></table></div>
+<div class="card-info"><strong>Ejemplo:</strong> con K<sub>p</sub> = 50 N·m/rad y un error de 0.1 rad, la acción proporcional es τ = 50·0.1 = <strong>5 N·m</strong>. Al acercarse al objetivo, el error y el par disminuyen.</div>
+<h3>PD con compensación de gravedad</h3>
+<div class="formula">τ = K<sub>p</sub>·e − K<sub>d</sub>·q̇ + G(q)</div>
+<p>Se suma el par de la gravedad calculado con el modelo dinámico, así el robot no «cae» y no hace falta la acción integral para sostener la carga.</p>
+<h3>Control por par calculado</h3>
+<div class="formula">τ = M(q)·(q̈<sub>d</sub> + K<sub>d</sub>·ė + K<sub>p</sub>·e) + C(q, q̇)·q̇ + G(q)</div>
+<p>Usa el modelo dinámico completo para cancelar las no linealidades del robot. Así cada articulación se comporta como un sistema lineal sencillo, lo que permite seguir trayectorias rápidas con poco error.</p>
+<div class="tabla-wrap"><table><tr><th>Estrategia</th><th>Necesita modelo</th><th>Desempeño</th></tr>
+<tr><td>PID por articulación</td><td>No</td><td>Bueno a baja velocidad</td></tr>
+<tr><td>PD + gravedad</td><td>Solo G(q)</td><td>Bueno en posicionamiento</td></tr>
+<tr><td>Par calculado</td><td>Completo</td><td>Muy bueno a alta velocidad</td></tr></table></div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Respuesta al escalón de un control de posición"><line x1="30" y1="140" x2="292" y2="140" stroke="#64748b" stroke-width="2"/><line x1="30" y1="140" x2="30" y2="20" stroke="#64748b" stroke-width="2"/><text x="292" y="154" font-size="11" fill="#1e293b" text-anchor="middle">t</text><line x1="30" y1="60" x2="290" y2="60" stroke="#64748b" stroke-dasharray="5 4"/><text x="260" y="54" font-size="11" fill="#1e293b" text-anchor="middle">q_d</text><path d="M30.0 140.0 L33.2 138.6 L36.5 134.8 L39.8 128.9 L43.0 121.4 L46.2 112.6 L49.5 103.0 L52.8 93.0 L56.0 83.0 L59.2 73.3 L62.5 64.1 L65.8 55.8 L69.0 48.6 L72.2 42.5 L75.5 37.6 L78.8 33.9 L82.0 31.6 L85.2 30.4 L88.5 30.3 L91.8 31.2 L95.0 33.0 L98.2 35.5 L101.5 38.5 L104.8 41.9 L108.0 45.6 L111.2 49.3 L114.5 53.0 L117.8 56.6 L121.0 59.8 L124.2 62.8 L127.5 65.3 L130.8 67.4 L134.0 69.0 L137.2 70.1 L140.5 70.8 L143.8 71.1 L147.0 70.9 L150.2 70.5 L153.5 69.7 L156.8 68.7 L160.0 67.5 L163.2 66.1 L166.5 64.8 L169.8 63.4 L173.0 62.0 L176.2 60.7 L179.5 59.6 L182.8 58.5 L186.0 57.7 L189.2 57.0 L192.5 56.4 L195.8 56.1 L199.0 55.9 L202.2 55.9 L205.5 56.0 L208.8 56.2 L212.0 56.6 L215.2 57.0 L218.5 57.4 L221.8 57.9 L225.0 58.5 L228.2 59.0 L231.5 59.5 L234.8 59.9 L238.0 60.3 L241.2 60.7 L244.5 61.0 L247.8 61.2 L251.0 61.4 L254.2 61.5 L257.5 61.5 L260.8 61.5 L264.0 61.5 L267.2 61.4 L270.5 61.2 L273.8 61.1 L277.0 60.9 L280.2 60.7 L283.5 60.5 L286.8 60.3 L290.0 60.1" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="349" stroke-dashoffset="349"><animate attributeName="stroke-dashoffset" values="349;0;0" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></path><path d="M30.0 140.0 L33.2 139.2 L36.5 137.0 L39.8 134.0 L43.0 130.2 L46.2 126.1 L49.5 121.8 L52.8 117.4 L56.0 113.0 L59.2 108.7 L62.5 104.6 L65.8 100.7 L69.0 97.0 L72.2 93.6 L75.5 90.4 L78.8 87.4 L82.0 84.7 L85.2 82.2 L88.5 79.9 L91.8 77.8 L95.0 75.9 L98.2 74.2 L101.5 72.7 L104.8 71.3 L108.0 70.1 L111.2 68.9 L114.5 67.9 L117.8 67.0 L121.0 66.2 L124.2 65.5 L127.5 64.9 L130.8 64.3 L134.0 63.8 L137.2 63.4 L140.5 63.0 L143.8 62.6 L147.0 62.3 L150.2 62.0 L153.5 61.8 L156.8 61.6 L160.0 61.4 L163.2 61.2 L166.5 61.1 L169.8 60.9 L173.0 60.8 L176.2 60.7 L179.5 60.6 L182.8 60.6 L186.0 60.5 L189.2 60.4 L192.5 60.4 L195.8 60.3 L199.0 60.3 L202.2 60.3 L205.5 60.2 L208.8 60.2 L212.0 60.2 L215.2 60.1 L218.5 60.1 L221.8 60.1 L225.0 60.1 L228.2 60.1 L231.5 60.1 L234.8 60.1 L238.0 60.1 L241.2 60.1 L244.5 60.0 L247.8 60.0 L251.0 60.0 L254.2 60.0 L257.5 60.0 L260.8 60.0 L264.0 60.0 L267.2 60.0 L270.5 60.0 L273.8 60.0 L277.0 60.0 L280.2 60.0 L283.5 60.0 L286.8 60.0 L290.0 60.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="290" stroke-dashoffset="290"><animate attributeName="stroke-dashoffset" values="290;0;0" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></path><text x="150" y="155" font-size="10" fill="#1e293b" text-anchor="middle">Rojo: Kp alto (oscila) · Azul: Kp y Kd ajustados</text></svg><figcaption>Animación: respuesta de la articulación al ordenar un cambio de posición. Con K<sub>p</sub> muy alto hay sobreimpulso; aumentando K<sub>d</sub> la respuesta es rápida y sin oscilar.</figcaption></figure><h3>Video: simulación numérica de respuesta temporal en Python</h3>${videoLocal("videos/simulacion-sistema-lineal.mp4","Simulación numérica con solve_ivp en Google Colab de un sistema dinámico lineal de primer orden y gráfica de su respuesta temporal x(t).")}`},
+{titulo:"4.3 Control de velocidad",contenido:`
+<p>El control de velocidad hace que las articulaciones o la herramienta se muevan con la rapidez deseada. Es esencial en procesos continuos como pintura, aplicación de pegamento o soldadura por arco, donde una velocidad irregular arruina el acabado.</p>
+<h3>Control en cascada</h3>
+<p>Los servoaccionamientos industriales usan tres lazos anidados. Cada lazo interno es más rápido que el externo:</p>
+<div class="tabla-wrap"><table><tr><th>Lazo</th><th>Controla</th><th>Sensor</th><th>Velocidad del lazo</th></tr>
+<tr><td>Externo</td><td>Posición</td><td>Encoder</td><td>El más lento</td></tr>
+<tr><td>Intermedio</td><td>Velocidad</td><td>Encoder (derivada) o tacogenerador</td><td>Intermedio</td></tr>
+<tr><td>Interno</td><td>Corriente (par)</td><td>Sensor de corriente</td><td>El más rápido</td></tr></table></div>
+<div class="formula">Lazo de velocidad PI: u = K<sub>p</sub>·(ω<sub>d</sub> − ω) + K<sub>i</sub>·∫(ω<sub>d</sub> − ω) dt</div>
+<h3>Prealimentación (feedforward)</h3>
+<p>Además de corregir el error, se envía directamente la velocidad deseada de la trayectoria. Así el controlador no espera a que aparezca un error para reaccionar y el retraso disminuye.</p>
+<h3>Control de velocidad cartesiano</h3>
+<div class="formula">q̇<sub>d</sub> = J<sup>−1</sup>(q)·(v<sub>d</sub> + K·e<sub>x</sub>)</div>
+<p>Se usa para mover la herramienta en línea recta o con el joystick en coordenadas cartesianas. El término K·e<sub>x</sub> corrige la desviación de la trayectoria.</p>
+<div class="card-info"><strong>Ejemplo:</strong> con el robot 2R de la Unidad 2 (θ<sub>1</sub> = 0°, θ<sub>2</sub> = 90°), para mover la herramienta a 10 cm/s en dirección y se necesita q̇ = (0.333, −0.333) rad/s, es decir, unas 3.2 rpm en cada articulación en sentidos opuestos.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 160" role="img" aria-label="Seguimiento de un perfil de velocidad"><line x1="30" y1="140" x2="292" y2="140" stroke="#64748b" stroke-width="2"/><line x1="30" y1="140" x2="30" y2="20" stroke="#64748b" stroke-width="2"/><text x="292" y="154" font-size="11" fill="#1e293b" text-anchor="middle">t</text><polyline points="30,140 82,60 238,60 290,140" fill="none" stroke="#64748b" stroke-dasharray="5 4"/><path d="M30.0 140.0 L32.6 140.0 L35.2 139.7 L37.8 139.0 L40.4 138.1 L43.0 136.9 L45.6 135.5 L48.2 133.9 L50.8 132.1 L53.4 130.1 L56.0 127.9 L58.6 125.6 L61.2 123.1 L63.8 120.5 L66.4 117.8 L69.0 115.0 L71.6 112.1 L74.2 109.1 L76.8 106.0 L79.4 102.8 L82.0 99.6 L84.6 96.3 L87.2 93.3 L89.8 90.5 L92.4 87.9 L95.0 85.6 L97.6 83.5 L100.2 81.5 L102.8 79.7 L105.4 78.1 L108.0 76.6 L110.6 75.2 L113.2 73.9 L115.8 72.8 L118.4 71.7 L121.0 70.7 L123.6 69.8 L126.2 69.0 L128.8 68.3 L131.4 67.6 L134.0 66.9 L136.6 66.4 L139.2 65.8 L141.8 65.3 L144.4 64.9 L147.0 64.5 L149.6 64.1 L152.2 63.8 L154.8 63.5 L157.4 63.2 L160.0 62.9 L162.6 62.7 L165.2 62.4 L167.8 62.2 L170.4 62.1 L173.0 61.9 L175.6 61.7 L178.2 61.6 L180.8 61.5 L183.4 61.3 L186.0 61.2 L188.6 61.1 L191.2 61.0 L193.8 60.9 L196.4 60.9 L199.0 60.8 L201.6 60.7 L204.2 60.7 L206.8 60.6 L209.4 60.6 L212.0 60.5 L214.6 60.5 L217.2 60.4 L219.8 60.4 L222.4 60.4 L225.0 60.3 L227.6 60.3 L230.2 60.3 L232.8 60.3 L235.4 60.2 L238.0 60.2 L240.6 60.2 L243.2 60.5 L245.8 61.1 L248.4 62.0 L251.0 63.2 L253.6 64.6 L256.2 66.2 L258.8 68.0 L261.4 70.0 L264.0 72.2 L266.6 74.5 L269.2 77.0 L271.8 79.6 L274.4 82.3 L277.0 85.1 L279.6 88.0 L282.2 91.0 L284.8 94.1 L287.4 97.2 L290.0 100.5" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="303" stroke-dashoffset="303"><animate attributeName="stroke-dashoffset" values="303;0;0" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></path><path d="M30.0 140.0 L32.6 140.0 L35.2 138.0 L37.8 135.0 L40.4 131.5 L43.0 127.8 L45.6 123.9 L48.2 119.9 L50.8 116.0 L53.4 112.0 L56.0 108.0 L58.6 104.0 L61.2 100.0 L63.8 96.0 L66.4 92.0 L69.0 88.0 L71.6 84.0 L74.2 80.0 L76.8 76.0 L79.4 72.0 L82.0 68.0 L84.6 64.0 L87.2 62.0 L89.8 61.0 L92.4 60.5 L95.0 60.2 L97.6 60.1 L100.2 60.1 L102.8 60.0 L105.4 60.0 L108.0 60.0 L110.6 60.0 L113.2 60.0 L115.8 60.0 L118.4 60.0 L121.0 60.0 L123.6 60.0 L126.2 60.0 L128.8 60.0 L131.4 60.0 L134.0 60.0 L136.6 60.0 L139.2 60.0 L141.8 60.0 L144.4 60.0 L147.0 60.0 L149.6 60.0 L152.2 60.0 L154.8 60.0 L157.4 60.0 L160.0 60.0 L162.6 60.0 L165.2 60.0 L167.8 60.0 L170.4 60.0 L173.0 60.0 L175.6 60.0 L178.2 60.0 L180.8 60.0 L183.4 60.0 L186.0 60.0 L188.6 60.0 L191.2 60.0 L193.8 60.0 L196.4 60.0 L199.0 60.0 L201.6 60.0 L204.2 60.0 L206.8 60.0 L209.4 60.0 L212.0 60.0 L214.6 60.0 L217.2 60.0 L219.8 60.0 L222.4 60.0 L225.0 60.0 L227.6 60.0 L230.2 60.0 L232.8 60.0 L235.4 60.0 L238.0 60.0 L240.6 60.0 L243.2 62.0 L245.8 65.0 L248.4 68.5 L251.0 72.3 L253.6 76.1 L256.2 80.1 L258.8 84.0 L261.4 88.0 L264.0 92.0 L266.6 96.0 L269.2 100.0 L271.8 104.0 L274.4 108.0 L277.0 112.0 L279.6 116.0 L282.2 120.0 L284.8 124.0 L287.4 128.0 L290.0 132.0" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="339" stroke-dashoffset="339"><animate attributeName="stroke-dashoffset" values="339;0;0" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></path><text x="150" y="155" font-size="10" fill="#1e293b" text-anchor="middle">Rojo: sin prealimentación · Verde: con prealimentación</text></svg><figcaption>Animación: la línea punteada es la velocidad deseada. Con prealimentación la velocidad real casi no se retrasa.</figcaption></figure>`},
+{titulo:"4.4 Control de fuerza",contenido:`
+<p>En muchas tareas el robot debe tocar su entorno: pulir, lijar, ensamblar piezas ajustadas o trabajar junto a personas. Si solo se controla la posición, un pequeño error puede generar fuerzas enormes y dañar la pieza o el robot. El control de fuerza regula la fuerza de contacto.</p>
+<h3>Medición de la fuerza</h3>
+<ul><li><strong>Sensor de fuerza/par de 6 ejes:</strong> se monta en la muñeca y mide 3 fuerzas y 3 momentos.</li><li><strong>Sensores de par en las articulaciones:</strong> comunes en robots colaborativos.</li><li><strong>Corriente de los motores:</strong> estimación económica, pero menos precisa.</li></ul>
+<h3>Relación entre fuerza y pares</h3>
+<div class="formula">τ = J<sup>T</sup>(q) · F</div>
+<div class="card-info"><strong>Ejemplo:</strong> robot 2R en θ<sub>1</sub> = 0°, θ<sub>2</sub> = 90°, J = [−0.2 −0.2; 0.3 0] (m). Para empujar hacia abajo con F = (0, −20) N:<br>τ<sub>1</sub> = −0.2·0 + 0.3·(−20) = <strong>−6 N·m</strong>, &nbsp; τ<sub>2</sub> = −0.2·0 + 0·(−20) = <strong>0 N·m</strong>.</div>
+<h3>Estrategias de control</h3>
+<div class="tabla-wrap"><table><tr><th>Estrategia</th><th>Idea</th><th>Uso</th></tr>
+<tr><td>Control directo de fuerza</td><td>Lazo cerrado con el sensor de fuerza</td><td>Presionar con fuerza constante</td></tr>
+<tr><td>Híbrido posición/fuerza</td><td>Algunas direcciones se controlan en posición y otras en fuerza</td><td>Pulir una superficie: fuerza en z, posición en x e y</td></tr>
+<tr><td>Impedancia</td><td>El robot se comporta como un resorte–amortiguador</td><td>Ensamble, contacto con personas</td></tr>
+<tr><td>Admitancia</td><td>La fuerza medida modifica la trayectoria</td><td>Guiado manual del robot</td></tr></table></div>
+<div class="formula">Impedancia: F = M<sub>d</sub>·ë + B<sub>d</sub>·ė + K<sub>d</sub>·e</div>
+<p>Con una rigidez K<sub>d</sub> baja el robot «cede» al tocar algo; con una alta se comporta firme.</p>
+<div class="card-info"><strong>Robots colaborativos:</strong> usan control de fuerza para detenerse al detectar un contacto inesperado con una persona, según los límites de la especificación técnica ISO/TS 15066.</div><h3>Animación</h3><figure class="figura"><svg viewBox="0 0 300 165" role="img" aria-label="Herramienta haciendo contacto con control de impedancia"><rect x="40" y="125" width="220" height="20" fill="#94a3b8"/><text x="150" y="158" font-size="11" fill="#1e293b" text-anchor="middle">Superficie</text><g><animateTransform attributeName="transform" type="translate" values="0 0;0 33;0 33;0 0" keyTimes="0;.35;.75;1" dur="5s" repeatCount="indefinite"/><rect x="120" y="14" width="60" height="16" fill="#334155"/><path d="M150 30 L140 36 L160 44 L140 52 L160 60 L150 66" fill="none" stroke="#1e3a8a" stroke-width="3"/><rect x="138" y="66" width="24" height="26" rx="3" fill="#3b82f6"/></g><rect x="250" y="20" width="24" height="90" fill="none" stroke="#94a3b8"/><rect x="250" y="20" width="24" height="90" fill="#dc2626"><animate attributeName="height" values="0;0;70;70;0;0" keyTimes="0;.33;.4;.73;.8;1" dur="5s" repeatCount="indefinite"/><animate attributeName="y" values="110;110;40;40;110;110" keyTimes="0;.33;.4;.73;.8;1" dur="5s" repeatCount="indefinite"/></rect><text x="262" y="122" font-size="12" fill="#1e293b" text-anchor="middle">F</text></svg><figcaption>Animación: con control de impedancia la herramienta se comporta como un resorte: al tocar la superficie la fuerza sube de forma controlada en lugar de dispararse.</figcaption></figure>`},
+
+{titulo:"Recursos multimedia de la Unidad 4",contenido:`
+<p>Un programa de robot se compone de puntos y tipos de movimiento. En la animación, el efector recorre una trayectoria con movimientos lineales (MoveL) entre los puntos P1 a P4.</p>
+${fig(`<svg viewBox="0 0 310 160" role="img" aria-label="Efector final recorriendo una trayectoria entre cuatro puntos">
+<path d="M40 125 L110 40 L210 40 L270 125" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="40" cy="125" r="5" fill="#1e3a8a"/><circle cx="110" cy="40" r="5" fill="#1e3a8a"/><circle cx="210" cy="40" r="5" fill="#1e3a8a"/><circle cx="270" cy="125" r="5" fill="#1e3a8a"/>
+${T(40,145,"P1")}${T(110,28,"P2")}${T(210,28,"P3")}${T(270,145,"P4")}
+<circle r="9" fill="#f59e0b"><animateMotion path="M40 125 L110 40 L210 40 L270 125 L210 40 L110 40 Z" dur="6s" repeatCount="indefinite"/></circle>
+${T(155,100,"MoveL P1 → P2 → P3 → P4")}</svg>`,"Animación: el efector final recorre la trayectoria programada.")}
+<h3>Ejemplo de programa completo (RAPID, ABB)</h3>
+<div class="formula">PROC main()<br>&nbsp;&nbsp;MoveJ home, v1000, z50, tool0;<br>&nbsp;&nbsp;MoveL p1, v200, fine, tool0;<br>&nbsp;&nbsp;SetDO pinza, 1;&nbsp;&nbsp;! cerrar pinza<br>&nbsp;&nbsp;MoveL p2, v200, z10, tool0;<br>&nbsp;&nbsp;MoveL p3, v200, fine, tool0;<br>&nbsp;&nbsp;SetDO pinza, 0;&nbsp;&nbsp;! abrir pinza<br>&nbsp;&nbsp;MoveJ home, v1000, z50, tool0;<br>ENDPROC</div>
+<div class="card-info"><strong>MoveJ vs MoveL:</strong> MoveJ mueve todas las articulaciones a la vez por el camino más rápido; MoveL obliga a la herramienta a seguir una línea recta, útil para soldar o insertar piezas.</div>
+<h3>Videos recomendados</h3>
+${links([["Video","Programación de un robot con consola (teach pendant)",yt("programacion robot teach pendant tutorial")],["Video","Tutorial RobotStudio desde cero",yt("RobotStudio tutorial desde cero español")],["Video","Simulación con RoboDK",yt("RoboDK tutorial español")],["Video","Introducción a ROS",yt("introduccion a ROS robot operating system español")],["Video","CoppeliaSim para principiantes",yt("CoppeliaSim tutorial principiantes")]])}
+<h3>Software y páginas</h3>
+${links([["Página","RoboDK (simulador)","https://robodk.com"],["Página","CoppeliaSim (simulador)","https://www.coppeliarobotics.com"],["Página","ROS – Robot Operating System","https://www.ros.org"],["Página","ROS (Wikipedia)",wiki("Robot_Operating_System")]])}`}
+]}
+];
+
+const menuContainer=document.getElementById('menuContainer'),breadcrumb=document.getElementById('breadcrumb'),contentTitle=document.getElementById('contentTitle'),contentBody=document.getElementById('contentBody');
+
+temario.forEach(item=>{
+  const unitWrapper=document.createElement('div');unitWrapper.className='unidad';
+  const unitBtn=document.createElement('button');
+  unitBtn.className='unit-btn';
+  unitBtn.innerHTML=`<span>${item.unidad}</span> <span class="arrow">▼</span>`;
+  const subList=document.createElement('ul');
+  subList.className='subtopics-list';
+  item.subtemas.forEach(sub=>{
+    const li=document.createElement('li'),subBtn=document.createElement('button');
+    subBtn.textContent=sub.titulo;
+    subBtn.addEventListener('click',()=>{
+      document.querySelectorAll('.subtopics-list button').forEach(b=>b.classList.remove('selected'));
+      subBtn.classList.add('selected');
+      breadcrumb.textContent=item.unidad;
+      contentTitle.textContent=sub.titulo;
+      contentBody.innerHTML=sub.contenido;
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    li.appendChild(subBtn);subList.appendChild(li);
+  });
+  unitBtn.addEventListener('click',()=>{
+    if(matchMedia('(hover:hover)').matches) return; // en computadora el menú se abre con el cursor
+    const isActive=unitBtn.classList.contains('active');
+    document.querySelectorAll('.unit-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.subtopics-list').forEach(l=>l.style.maxHeight=null);
+    if(!isActive){unitBtn.classList.add('active');subList.style.maxHeight=subList.scrollHeight+"px";}
+  });
+  unitWrapper.appendChild(unitBtn);unitWrapper.appendChild(subList);menuContainer.appendChild(unitWrapper);
+});
+</script>
+</body>
+</html>
